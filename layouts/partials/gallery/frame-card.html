@@ -1,0 +1,18 @@
+{{ $page := . }}
+{{ $data := partial "gallery/album-data.html" $page }}
+<a class="gx-frame-card" href="{{ $page.RelPermalink }}" style="--album-tint: {{ $data.tint }}"{{ with $data.previews }} data-gx-previews="{{ . | jsonify }}"{{ end }} data-gx-reveal>
+  <span class="gx-spot" aria-hidden="true"></span>
+  <span class="gx-frame">
+    <span class="gx-card-media gx-frame-mat">
+      {{ with $data.cover }}
+        {{ $img := .Fit "1200x1200 webp q80" }}
+        <img class="gx-card-cover" src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="" loading="lazy">
+      {{ end }}
+    </span>
+  </span>
+  <span class="gx-plaque">
+    <span class="gx-plaque-title">{{ $page.Title }}</span>
+    <span class="gx-plaque-meta">{{ $page.Params.kind_label }} <span aria-hidden="true">·</span> {{ $data.count }} {{ $data.noun }}</span>
+    {{ with $page.Params.summary }}<span class="gx-plaque-note">{{ . }}</span>{{ end }}
+  </span>
+</a>

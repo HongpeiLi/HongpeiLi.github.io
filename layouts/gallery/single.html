@@ -1,83 +1,114 @@
 {{ define "main" }}
-<main class="gallery-shell">
-  <div class="gallery-topline">
-    <a class="gallery-back" href="{{ "gallery/" | relURL }}">← All albums</a>
-  </div>
-  <header class="gallery-header{{ if eq .Params.category "photography" }} gallery-photo-header{{ end }}">
-    {{ if eq .Params.category "photography" }}<p class="gallery-eyebrow">Photo journal <span aria-hidden="true">/</span> {{ .Date.Format "2006" }}</p>{{ end }}
-    <h1>{{ .Title }}</h1>
-    {{ with .Params.summary }}<p>{{ . }}</p>{{ end }}
-    {{ if eq .Params.category "photography" }}
-      <div class="gallery-detail-meta"><span><span class="gallery-meta-label">Date</span>{{ partial "gallery/dates.html" (dict "page" .) }}</span>{{ with .Params.location }}<span><span class="gallery-meta-label">Location</span>{{ . }}</span>{{ end }}</div>
-    {{ end }}
-    {{ with .Params.camera }}<div class="gallery-camera"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4v13H4z"/><circle cx="12" cy="13" r="4"/></svg><span>Shot on <strong>{{ . }}</strong></span></div>{{ end }}
-  </header>
-  {{ with .Content }}<div class="gallery-intro">{{ . }}</div>{{ end }}
-  {{ if eq .Params.category "photography" }}
-    <section class="photo-player" aria-label="Photo slideshow" aria-roledescription="carousel" hidden>
-      <img class="photo-ambient" alt="" aria-hidden="true">
-      <a class="photo-stage" href="#" target="_blank" rel="noopener" aria-label="Open current photo at full size"><img alt=""></a>
-      <button class="photo-arrow photo-prev" type="button" data-action="prev" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
-      <button class="photo-arrow photo-next" type="button" data-action="next" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
-      <div class="photo-controls">
-        <button type="button" data-action="play" aria-label="Pause slideshow"><svg class="photo-pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><svg class="photo-play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 10 7-10 7z"/></svg></button>
-        <span class="photo-count" aria-live="off"></span>
-        <a class="photo-original" href="#" target="_blank" rel="noopener" aria-label="View original photo">Original ↗</a>
-        <button type="button" data-action="fullscreen" aria-label="Enter fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
+{{ $data := partial "gallery/album-data.html" . }}
+{{ $photo := $data.photo }}
+<main class="gallery-room gallery-album{{ if not $photo }} gallery-studio-album{{ end }}" style="--album-tint: {{ $data.tint }}">
+
+  {{ if $photo }}
+    {{/* Full-bleed cover with the album facts laid over it. */}}
+    <section class="gx-album-hero">
+      {{ with $data.cover }}
+        {{ $anchor := $.Params.cover_anchor | default "Center" }}
+        {{ $large := .Fill (printf "2400x1350 %s webp q82" $anchor) }}
+        {{ $small := .Fill (printf "1200x1000 %s webp q78" $anchor) }}
+        <img class="gx-album-cover" src="{{ $large.RelPermalink }}" srcset="{{ $small.RelPermalink }} 1200w, {{ $large.RelPermalink }} 2400w" sizes="100vw" alt="" fetchpriority="high">
+      {{ end }}
+      <div class="gx-hero-shade" aria-hidden="true"></div>
+      <div class="gx-wrap gx-album-hero-inner">
+        <a class="gx-back" href="{{ "gallery/" | relURL }}"><span aria-hidden="true">←</span> All albums</a>
+        <div>
+          <p class="gx-eyebrow">Photo journal <span aria-hidden="true">/</span> {{ .Date.Format "2006" }}</p>
+          <h1>{{ .Title }}</h1>
+          {{ with .Params.summary }}<p class="gx-lede">{{ . }}</p>{{ end }}
+          <dl class="gx-facts">
+            <div><dt>Date</dt><dd>{{ partial "gallery/dates.html" (dict "page" .) }}</dd></div>
+            {{ with .Params.location }}<div><dt>Location</dt><dd>{{ . }}</dd></div>{{ end }}
+            {{ with .Params.camera }}<div><dt>Camera</dt><dd>{{ . }}</dd></div>{{ end }}
+            <div><dt>Frames</dt><dd>{{ $data.count }}</dd></div>
+          </dl>
+        </div>
       </div>
-      <div class="photo-progress" aria-label="Choose photo"></div>
-      <p class="photo-caption" hidden></p>
+      <a class="gx-scroll-cue" href="#album-start" aria-label="Scroll to photographs"><span></span></a>
     </section>
-    <div class="gallery-collection-heading"><h2>All frames</h2><span>{{ len .Params.photos }} photographs</span></div>
+  {{ else }}
+    {{/* Studio albums open on a lit wall rather than a photograph. */}}
+    <header class="gx-wrap gx-studio-head">
+      <a class="gx-back" href="{{ "gallery/" | relURL }}"><span aria-hidden="true">←</span> All albums</a>
+      <p class="gx-eyebrow">Studio <span aria-hidden="true">/</span> {{ .Params.kind_label }}</p>
+      <h1>{{ .Title }}</h1>
+      {{ with .Params.summary }}<p class="gx-lede">{{ . }}</p>{{ end }}
+      <p class="gx-section-count">{{ $data.count }} {{ $data.noun }}</p>
+    </header>
   {{ end }}
-  <div class="gallery-works">
-    {{ with .Params.source_tag }}
-      {{ $tag := . }}
-      {{ range where site.RegularPages "Section" "gallery_pic" }}
-        {{ $tags := .Params.tags }}
-        {{ if or (eq $tags $tag) (in $tags $tag) }}
-          {{ $page := . }}
+
+  <div class="gx-wrap gx-album-body" id="album-start">
+    {{ with .Content }}<div class="gx-intro">{{ . }}</div>{{ end }}
+
+    {{ if $photo }}
+      <section class="photo-player" aria-label="Photo slideshow" aria-roledescription="carousel" hidden>
+        <img class="photo-ambient" alt="" aria-hidden="true">
+        <a class="photo-stage" href="#" target="_blank" rel="noopener" aria-label="Open current photo at full size"><img alt=""></a>
+        <button class="photo-arrow photo-prev" type="button" data-action="prev" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+        <button class="photo-arrow photo-next" type="button" data-action="next" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+        <div class="photo-controls">
+          <button type="button" data-action="play" aria-label="Pause slideshow"><svg class="photo-pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><svg class="photo-play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 10 7-10 7z"/></svg></button>
+          <span class="photo-count" aria-live="off"></span>
+          <a class="photo-original" href="#" target="_blank" rel="noopener" aria-label="View original photo">Original ↗</a>
+          <button type="button" data-action="fullscreen" aria-label="Enter fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
+        </div>
+        <div class="photo-progress" aria-label="Choose photo"></div>
+        <p class="photo-caption" hidden></p>
+      </section>
+      <header class="gx-collection-head"><h2>All frames</h2><span>{{ $data.count }} {{ $data.noun }}</span></header>
+    {{ end }}
+
+    {{/* Justified rows: each figure grows in proportion to its aspect ratio, so every row shares one height. */}}
+    <div class="gallery-works gx-justified{{ if not $photo }} gx-justified-framed{{ end }}">
+      {{ if $photo }}
+        {{ range .Params.photos }}
+          {{ $item := . }}
+          {{ with $.Resources.GetMatch .src }}
+            {{ $thumb := .Fit "1600x1600 webp q80" }}
+            <figure style="--r: {{ div (float $thumb.Width) $thumb.Height }}"><a class="photo-select" href="{{ .RelPermalink }}" aria-label="View photo at full size"><img src="{{ $thumb.RelPermalink }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" alt="{{ $item.alt | default $item.caption | default $.Title }}" loading="lazy"></a>{{ with $item.caption }}<figcaption>{{ . }}</figcaption>{{ end }}</figure>
+          {{ end }}
+        {{ end }}
+      {{ else }}
+        {{ range $data.works }}
+          {{ $work := . }}
           {{ with .Resources.GetMatch "featured*" }}
-            {{ $thumb := .Fit "1200x1200 webp" }}
-            <figure><a href="{{ .RelPermalink }}" aria-label="View {{ $page.Title }} at full size"><img src="{{ $thumb.RelPermalink }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" alt="{{ $page.Title }}" loading="lazy"></a><figcaption>{{ replace (replace $page.Title "_" " ") "&" " & " }}</figcaption></figure>
+            {{ $thumb := .Fit "1200x1200 webp q80" }}
+            <figure style="--r: {{ div (float $thumb.Width) $thumb.Height }}"><a class="gx-artwork" href="{{ .RelPermalink }}" aria-label="View {{ $work.Title }} at full size"><img src="{{ $thumb.RelPermalink }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" alt="{{ $work.Title }}" loading="lazy"></a><figcaption>{{ replace (replace $work.Title "_" " ") "&" " & " }}</figcaption></figure>
           {{ end }}
         {{ end }}
       {{ end }}
-    {{ else }}
-      {{ range .Params.photos }}
-        {{ $photo := . }}
-        {{ with $.Resources.GetMatch .src }}
-          {{ $thumb := .Fit "1600x1600 webp" }}
-          <figure><a class="photo-select" href="{{ .RelPermalink }}" aria-label="View photo at full size"><img src="{{ $thumb.RelPermalink }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" alt="{{ $photo.alt | default $photo.caption | default $.Title }}" loading="lazy"></a>{{ with $photo.caption }}<figcaption>{{ . }}</figcaption>{{ end }}</figure>
-        {{ end }}
-      {{ end }}
-    {{ end }}
+    </div>
   </div>
-  {{ if eq .Params.category "photography" }}
-    <dialog class="photo-lightbox" aria-label="Photo viewer">
-      <div class="lightbox-toolbar">
-        <span class="lightbox-count" aria-live="polite"></span>
-        <div class="lightbox-zoom-controls" aria-label="Image zoom">
-          <button type="button" data-lightbox="out" aria-label="Zoom out">−</button>
-          <button type="button" data-lightbox="reset" aria-label="Reset zoom">Fit</button>
-          <button type="button" data-lightbox="in" aria-label="Zoom in">+</button>
-        </div>
-        <a class="lightbox-download" download>Download original ↓</a>
-        <button type="button" data-lightbox="close" aria-label="Close photo viewer" autofocus>×</button>
-      </div>
-      <div class="lightbox-viewport" tabindex="0" aria-label="Photo; scroll to pan when zoomed">
-        <div class="lightbox-canvas"><img alt="" draggable="false"></div>
-      </div>
-      <div class="lightbox-bottom">
-        <button type="button" data-lightbox="prev" aria-label="Previous photo">←</button>
-        <p class="lightbox-caption" hidden></p>
-        <button type="button" data-lightbox="next" aria-label="Next photo">→</button>
-      </div>
-    </dialog>
+
+  {{/* Next journal: the following (older) album, wrapping around to the newest. */}}
+  {{ if $photo }}
+    {{ $journals := (where (where site.RegularPages "Section" "gallery") "Params.category" "photography").ByDate.Reverse }}
+    {{ $next := false }}{{ $found := false }}
+    {{ range $journals }}{{ if $found }}{{ if not $next }}{{ $next = . }}{{ end }}{{ end }}{{ if eq .RelPermalink $.RelPermalink }}{{ $found = true }}{{ end }}{{ end }}
+    {{ if and (not $next) (gt (len $journals) 1) }}{{ $next = index $journals 0 }}{{ end }}
+    {{ with $next }}
+      {{ $nextData := partial "gallery/album-data.html" . }}
+      <nav class="gx-wrap gx-next" aria-label="Next photo journal">
+        <a class="gx-next-card" href="{{ .RelPermalink }}" style="--album-tint: {{ $nextData.tint }}">
+          {{ with $nextData.cover }}{{ $img := .Fill (printf "2000x700 %s webp q78" ($next.Params.cover_anchor | default "Center")) }}<img src="{{ $img.RelPermalink }}" alt="" loading="lazy">{{ end }}
+          <span class="gx-next-text">
+            <span class="gx-eyebrow">Next journal</span>
+            <span class="gx-next-title">{{ .Title }}</span>
+            <span class="gx-next-meta">{{ with .Params.location }}{{ . }} · {{ end }}{{ partial "gallery/dates.html" (dict "page" . "compact" true) }}</span>
+          </span>
+          <span class="gx-next-arrow" aria-hidden="true">→</span>
+        </a>
+      </nav>
+    {{ end }}
   {{ end }}
 </main>
-{{ if eq .Params.category "photography" }}
-  {{ $script := resources.Get "js/gallery-player.js" | minify | fingerprint }}
-  <script src="{{ $script.RelPermalink }}" defer></script>
+{{ if $photo }}
+  {{ $player := resources.Get "js/gallery-player.js" | minify | fingerprint }}
+  <script src="{{ $player.RelPermalink }}" defer></script>
 {{ end }}
+{{ $script := resources.Get "js/gallery-showcase.js" | minify | fingerprint }}
+<script src="{{ $script.RelPermalink }}" defer></script>
 {{ end }}

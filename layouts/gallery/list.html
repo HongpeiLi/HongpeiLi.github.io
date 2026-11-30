@@ -1,30 +1,91 @@
 {{ define "main" }}
-<main class="gallery-shell">
-  <header class="gallery-header">
-    <p class="gallery-eyebrow">Beyond research</p>
-    <h1>{{ .Title }}</h1>
-    <p>Drawings, designs, models, and moments through my lens.</p>
-  </header>
-  <section aria-labelledby="photo-heading">
-    <h2 id="photo-heading">Photography</h2>
-    {{ $photos := where .RegularPages "Params.category" "photography" }}
-    {{ if $photos }}
-      <div class="album-grid">
-        {{ range $photos.ByDate.Reverse }}{{ partial "gallery/album-card.html" . }}{{ end }}
-      </div>
-    {{ else }}
-      <p class="gallery-empty">Photo journals are on their way.</p>
-    {{ end }}
-  </section>
-  <section class="gallery-section" aria-labelledby="art-heading">
-    <h2 id="art-heading">Art & Objects</h2>
-    <div class="album-grid">
-      {{ range .RegularPages.ByWeight }}
-        {{ if ne .Params.category "photography" }}
-          {{ partial "gallery/album-card.html" . }}
+{{ $photoAlbums := (where .RegularPages "Params.category" "photography").ByDate.Reverse }}
+{{ $artAlbums := where .RegularPages.ByWeight "Params.category" "!=" "photography" }}
+{{ $frames := 0 }}{{ range $photoAlbums }}{{ $frames = add $frames (len (.Params.photos | default slice)) }}{{ end }}
+
+<main class="gallery-room gallery-index">
+
+  {{/* Full-bleed opening: album covers cross-fade with a slow push-in. */}}
+  <section class="gx-hero" data-gx-hero aria-roledescription="carousel" aria-label="Recent photo journals">
+    <div class="gx-hero-slides" aria-hidden="true">
+      {{ range $i, $album := $photoAlbums }}
+        {{ $data := partial "gallery/album-data.html" $album }}
+        {{ with $data.cover }}
+          {{ $anchor := $album.Params.cover_anchor | default "Center" }}
+          {{ $large := .Fill (printf "2400x1350 %s webp q80" $anchor) }}
+          {{ $small := .Fill (printf "1200x900 %s webp q78" $anchor) }}
+          <figure class="gx-slide{{ if eq $i 0 }} is-active{{ end }}">
+            {{ if eq $i 0 }}
+              <img src="{{ $large.RelPermalink }}" srcset="{{ $small.RelPermalink }} 1200w, {{ $large.RelPermalink }} 2400w" sizes="100vw" alt="" fetchpriority="high">
+            {{ else }}
+              <img data-src="{{ $large.RelPermalink }}" data-srcset="{{ $small.RelPermalink }} 1200w, {{ $large.RelPermalink }} 2400w" sizes="100vw" alt="">
+            {{ end }}
+          </figure>
         {{ end }}
       {{ end }}
     </div>
+    <div class="gx-hero-shade" aria-hidden="true"></div>
+
+    <div class="gx-wrap gx-hero-inner">
+      <header class="gx-hero-title">
+        <p class="gx-eyebrow">Beyond research</p>
+        <h1>{{ .Title }}</h1>
+        <p class="gx-lede">Drawings, designs, models, and moments through my lens.</p>
+      </header>
+
+      <div class="gx-hero-now">
+        <div class="gx-hero-captions">
+          {{ range $i, $album := $photoAlbums }}
+            <a class="gx-hero-caption{{ if eq $i 0 }} is-active{{ end }}" href="{{ $album.RelPermalink }}"{{ if ne $i 0 }} tabindex="-1" aria-hidden="true"{{ end }}>
+              <span class="gx-hero-index">{{ printf "%02d" (add $i 1) }}</span>
+              <span class="gx-hero-name">{{ $album.Title }}</span>
+              <span class="gx-hero-meta">{{ with $album.Params.location }}{{ . }} · {{ end }}{{ partial "gallery/dates.html" (dict "page" $album "compact" true) }}</span>
+              <span class="gx-hero-open">View journal <span aria-hidden="true">→</span></span>
+            </a>
+          {{ end }}
+        </div>
+        {{ if gt (len $photoAlbums) 1 }}
+        <div class="gx-hero-steps" role="group" aria-label="Choose a journal">
+          {{ range $i, $album := $photoAlbums }}
+            <button class="gx-step{{ if eq $i 0 }} is-active{{ end }}" type="button" aria-label="Show {{ $album.Title }}"{{ if eq $i 0 }} aria-current="true"{{ end }}><span>{{ printf "%02d" (add $i 1) }}</span><i></i></button>
+          {{ end }}
+        </div>
+        {{ end }}
+      </div>
+    </div>
+    <a class="gx-scroll-cue" href="#photography" aria-label="Scroll to albums"><span></span></a>
   </section>
+
+  {{/* Photography: an editorial spread of unequal frames. */}}
+  <section class="gx-wrap gx-section" id="photography" aria-labelledby="photo-heading">
+    <header class="gx-section-head" data-gx-reveal>
+      <p class="gx-eyebrow">Photo journals</p>
+      <h2 id="photo-heading">Photography</h2>
+      <p class="gx-section-count">{{ len $photoAlbums }} journals <span aria-hidden="true">·</span> {{ $frames }} photographs</p>
+    </header>
+    {{ if $photoAlbums }}
+      <div class="gx-journal">
+        {{ range $i, $album := $photoAlbums }}{{ partial "gallery/journal-card.html" (dict "page" $album "index" $i) }}{{ end }}
+      </div>
+    {{ else }}
+      <p class="gx-empty">Photo journals are on their way.</p>
+    {{ end }}
+  </section>
+
+  {{/* Art & objects: framed works on a lit wall. */}}
+  {{ with $artAlbums }}
+  <section class="gx-wrap gx-section gx-studio" aria-labelledby="art-heading">
+    <header class="gx-section-head" data-gx-reveal>
+      <p class="gx-eyebrow">Studio</p>
+      <h2 id="art-heading">Art &amp; Objects</h2>
+      <p class="gx-section-count">Hand-drawn work, designs, and model builds</p>
+    </header>
+    <div class="gx-wall">
+      {{ range . }}{{ partial "gallery/frame-card.html" . }}{{ end }}
+    </div>
+  </section>
+  {{ end }}
 </main>
+{{ $script := resources.Get "js/gallery-showcase.js" | minify | fingerprint }}
+<script src="{{ $script.RelPermalink }}" defer></script>
 {{ end }}

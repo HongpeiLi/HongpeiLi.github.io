@@ -1,0 +1,19 @@
+{{ $page := .page }}
+{{ $data := partial "gallery/album-data.html" $page }}
+<a class="gx-card" href="{{ $page.RelPermalink }}" style="--album-tint: {{ $data.tint }}"{{ with $data.previews }} data-gx-previews="{{ . | jsonify }}"{{ end }} data-gx-reveal>
+  <div class="gx-card-media">
+    {{ with $data.cover }}
+      {{ $img := .Fit "1800x1800 webp q80" }}
+      <img class="gx-card-cover" src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="" loading="{{ cond (eq $.index 0) "eager" "lazy" }}" style="object-position: {{ $data.position }}">
+    {{ end }}
+    {{ with $data.previews }}<span class="gx-card-dots" aria-hidden="true"><i class="is-on"></i>{{ range . }}<i></i>{{ end }}</span>{{ end }}
+  </div>
+  <div class="gx-card-caption">
+    <span class="gx-card-index">{{ printf "%02d" (add .index 1) }}</span>
+    <div class="gx-card-text">
+      <h3>{{ $page.Title }}</h3>
+      <p class="gx-card-meta"><span>{{ partial "gallery/dates.html" (dict "page" $page "compact" true) }}</span>{{ with $page.Params.location }}<span aria-hidden="true">·</span><span>{{ . }}</span>{{ end }}</p>
+    </div>
+    <p class="gx-card-specs"><span>{{ $data.count }} {{ $data.noun }}</span>{{ with $page.Params.camera }}<span>{{ . }}</span>{{ end }}</p>
+  </div>
+</a>

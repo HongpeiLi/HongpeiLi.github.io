@@ -1,0 +1,55 @@
+{{/* Shared facts about a gallery album, returned as a dict:
+     cover (image resource), tint (hex taken from the cover), previews (hover-preview URLs),
+     count + noun, position (CSS object-position for the cover crop), works (art pages, if any). */}}
+{{ $page := . }}
+{{ $photo := eq $page.Params.category "photography" }}
+
+{{ $cover := $page.Resources.GetMatch ($page.Params.cover | default "featured*") }}
+{{ with $page.Params.cover_page }}{{ with site.GetPage . }}{{ $cover = .Resources.GetMatch "featured*" }}{{ end }}{{ end }}
+
+{{/* Art albums reuse the pages in content/gallery_pic that carry the album's tag. */}}
+{{ $works := slice }}
+{{ with $page.Params.source_tag }}
+  {{ $tag := . }}
+  {{ range where site.RegularPages "Section" "gallery_pic" }}
+    {{ $tags := .Params.tags }}
+    {{ if and (or (eq $tags $tag) (in $tags $tag)) (.Resources.GetMatch "featured*") }}{{ $works = $works | append . }}{{ end }}
+  {{ end }}
+{{ end }}
+
+{{/* Tint: the most chromatic cover color that is not near-black. */}}
+{{ $tint := "#7f9c8c" }}
+{{ with $cover }}
+  {{ $score := -1.0 }}
+  {{ range (.Resize "160x").Colors }}
+    {{ $hex := .ColorHex }}
+    {{ $r := int (printf "0x%s" (substr $hex 1 2)) }}
+    {{ $g := int (printf "0x%s" (substr $hex 3 2)) }}
+    {{ $b := int (printf "0x%s" (substr $hex 5 2)) }}
+    {{ $chroma := sub (math.Max $r (math.Max $g $b)) (math.Min $r (math.Min $g $b)) }}
+    {{ if and (gt .Luminance 0.04) (gt $chroma $score) }}{{ $score = $chroma }}{{ $tint = $hex }}{{ end }}
+  {{ end }}
+{{ end }}
+
+{{/* Up to three extra images cycle through a card on hover. */}}
+{{ $previews := slice }}
+{{ if $photo }}
+  {{ range $page.Params.photos }}
+    {{ if and (lt (len $previews) 3) (ne .src $page.Params.cover) }}
+      {{ with $page.Resources.GetMatch .src }}{{ $previews = $previews | append (.Fit "1200x1200 webp q78").RelPermalink }}{{ end }}
+    {{ end }}
+  {{ end }}
+{{ else }}
+  {{ range $works }}
+    {{ if and (lt (len $previews) 3) (ne .RelPermalink (site.GetPage $page.Params.cover_page).RelPermalink) }}
+      {{ with .Resources.GetMatch "featured*" }}{{ $previews = $previews | append (.Fit "1000x1000 webp q78").RelPermalink }}{{ end }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+
+{{ $count := cond $photo (len ($page.Params.photos | default slice)) (len $works) }}
+{{ $noun := cond $photo (cond (eq $count 1) "photograph" "photographs") (cond (eq $count 1) "work" "works") }}
+{{ $positions := dict "Top" "50% 18%" "Bottom" "50% 82%" "Left" "18% 50%" "Right" "82% 50%" "TopLeft" "18% 18%" "TopRight" "82% 18%" "BottomLeft" "18% 82%" "BottomRight" "82% 82%" }}
+{{ $position := index $positions ($page.Params.cover_anchor | default "Center") | default "50% 50%" }}
+
+{{ return dict "cover" $cover "tint" $tint "previews" $previews "count" $count "noun" $noun "position" $position "works" $works "photo" $photo }}
