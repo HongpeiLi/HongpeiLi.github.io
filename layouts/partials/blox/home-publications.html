@@ -1,5 +1,9 @@
 {{ $content := .wcBlock.content }}
-{{ $publications := where site.RegularPages "Section" "publication" }}
+{{/* Papers marked `home_selected: true` in their front matter, newest first.
+     Falls back to the newest papers when none are marked. */}}
+{{ $publications := (where site.RegularPages "Section" "publication").ByDate.Reverse }}
+{{ $selected := where $publications "Params.home_selected" true }}
+{{ if not $selected }}{{ $selected = first ($content.count | default 5) $publications }}{{ end }}
 <div class="bio-shell">
   <header class="bio-publications-header">
     <div>
@@ -9,7 +13,7 @@
     <a class="bio-all-papers" href="{{ "publication/" | relURL }}">All research <span aria-hidden="true">↗</span></a>
   </header>
   <div class="bio-publication-list">
-    {{ range first ($content.count | default 5) $publications.ByDate.Reverse }}
+    {{ range $selected }}
       {{ partial "views/citation.html" (dict "item" .) }}
     {{ end }}
   </div>

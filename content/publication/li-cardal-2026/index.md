@@ -9,6 +9,8 @@ authors:
 - Yinyu Ye
 date: '2026-07-20'
 publishDate: '2026-07-20T13:31:19Z'
+# Shown under "Selected research" on the homepage.
+home_selected: true
 publication_types:
 - manuscript
 publication: '*arXiv*'

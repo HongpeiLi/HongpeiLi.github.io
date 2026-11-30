@@ -47,8 +47,7 @@ sections:
   - block: home-publications
     id: papers
     content:
-      title: Recent research
-      count: 5
+      title: Selected research
     design:
       css_class: bio-publications
       spacing:

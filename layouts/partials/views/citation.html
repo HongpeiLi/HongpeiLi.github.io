@@ -1,6 +1,10 @@
 {{ $item := .item }}
 {{ $grouped := .grouped | default false }}
-<article class="paper-entry"{{ if $grouped }} data-filter-values="{{ partial "portfolio/filter-values.html" (dict "page" $item "kind" "topic") | jsonify }}"{{ end }}>
+{{ $venue := $item.Params.publication_short | default $item.Params.publication | default "" }}
+{{ $published := and $venue (not (in (lower $venue) "arxiv")) }}
+{{/* A venue such as "ICLR 2026" already carries its year. */}}
+{{ $showYear := and (not $grouped) (not (findRE `\b(19|20)\d{2}\b` $venue 1)) }}
+<article class="paper-entry{{ if $published }} is-published{{ end }}"{{ if $grouped }} data-filter-values="{{ partial "portfolio/filter-values.html" (dict "page" $item "kind" "topic") | jsonify }}"{{ end }}>
   <div class="paper-heading">
     <h3 class="paper-title"><a href="{{ $item.RelPermalink }}">{{ $item.Title }}</a></h3>
     {{ if partial "functions/has_attachments" $item }}
@@ -11,7 +15,7 @@
   </div>
   <div class="paper-details">
     <p class="paper-authors">{{ partial "portfolio/authors.html" $item }}</p>
-    <p class="paper-venue">{{ with $item.Params.publication_short | default $item.Params.publication }}{{ . | markdownify }}{{ if not $grouped }} <span aria-hidden="true">·</span> {{ end }}{{ end }}{{ if not $grouped }}<time datetime="{{ $item.Date.Format "2006-01-02" }}">{{ $item.Date.Format "2006" }}</time>{{ end }}</p>
+    <p class="paper-venue">{{ with $venue }}{{ if $published }}<span class="paper-venue-badge">{{ . | markdownify }}</span>{{ else }}{{ . | markdownify }}{{ end }}{{ if $showYear }} <span aria-hidden="true">·</span> {{ end }}{{ end }}{{ if $showYear }}<time datetime="{{ $item.Date.Format "2006-01-02" }}">{{ $item.Date.Format "2006" }}</time>{{ end }}</p>
   </div>
   {{ partial "portfolio/author-notes.html" $item }}
 </article>

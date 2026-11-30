@@ -708,3 +708,71 @@
   .catalog-motion .solver-phase-label { display: none; }
   .catalog-motion .solver-static-caption { display: block; }
 }
+
+/* Site chrome: one paper tone from navbar to footer, aligned to the 1160px reading column. */
+html { background: #fafbf8; }
+html.dark { background: #15201b; }
+body.page-wrapper { --chrome-paper: #fafbf8; --chrome-ink: #20352e; --chrome-muted: #5f6f67; --chrome-accent: #27654f; --chrome-line: #dfe5dd; background: var(--chrome-paper); }
+.dark body.page-wrapper { --chrome-paper: #15201b; --chrome-ink: #e6ece6; --chrome-muted: #9fb2a6; --chrome-accent: #a1cbb4; --chrome-line: #2c3d33; background: var(--chrome-paper); }
+#site-header.header { background: color-mix(in srgb, var(--chrome-paper) 82%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--chrome-line); box-shadow: none; }
+.dark #site-header.header { background: color-mix(in srgb, var(--chrome-paper) 82%, transparent); }
+#site-header .navbar { max-width: 1160px; margin-inline: auto; padding-inline: 24px; min-height: 64px; }
+#site-header .navbar-brand { color: var(--chrome-ink); font-family: Georgia, 'Times New Roman', serif; font-size: 1.25rem; font-weight: 400; letter-spacing: -.02em; }
+#site-header .nav-link { position: relative; color: var(--chrome-muted); font-size: .875rem; font-weight: 500; letter-spacing: .01em; transition: color .2s ease; }
+#site-header .nav-link:hover, #site-header .nav-link.active { color: var(--chrome-ink); }
+@media (min-width: 1024px) {
+  #site-header .nav-link::after { content: ''; position: absolute; left: 50%; right: 50%; bottom: .35rem; height: 1px; background: var(--chrome-accent); transition: left .25s ease, right .25s ease; }
+  #site-header .nav-link:hover::after, #site-header .nav-link.active::after { left: .75rem; right: .75rem; }
+}
+#site-header button, #site-header .theme-toggle { color: var(--chrome-muted); }
+#site-header button:hover { color: var(--chrome-ink); }
+
+.page-footer { border-top: 1px solid var(--chrome-line); background: var(--chrome-paper); }
+
+/* Brand mark: a one-line rose; rotated 90° counter-clockwise it reads "LHP". */
+.brand-mark { display: block; flex: none; color: var(--chrome-accent); overflow: visible; transition: transform .7s cubic-bezier(.65, 0, .35, 1); }
+.brand-mark path { transition: stroke-dashoffset 2.4s cubic-bezier(.45, .05, .25, 1); }
+.brand-motion .brand-mark.is-pending path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.brand-motion .brand-mark.is-pending.is-drawn path { stroke-dashoffset: 0; }
+#site-header .navbar-brand { display: inline-flex; align-items: center; gap: .6rem; }
+#site-header .navbar-brand .brand-mark { width: 26px; height: 26px; }
+#site-header .navbar-brand:hover .brand-mark, #site-header .navbar-brand:focus-visible .brand-mark { transform: rotate(-90deg); }
+
+.site-colophon { max-width: 1160px; margin: 0 auto; padding: 3rem 24px 2.75rem; color: var(--chrome-muted); font-size: .8125rem; line-height: 1.6; }
+.colophon-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2rem; }
+.colophon-sign { display: flex; align-items: center; gap: 1.25rem; margin: 0; outline: none; cursor: default; }
+.colophon-mark { display: grid; place-items: center; width: 76px; height: 76px; border: 1px solid var(--chrome-line); border-radius: 50%; transition: border-color .4s ease, background-color .4s ease; }
+.colophon-mark .brand-mark { width: 46px; height: 46px; }
+.colophon-sign:hover .colophon-mark, .colophon-sign:focus-visible .colophon-mark { border-color: var(--chrome-accent); background: color-mix(in srgb, var(--chrome-accent) 7%, transparent); }
+.colophon-sign:hover .brand-mark, .colophon-sign:focus-visible .brand-mark { transform: rotate(-90deg); }
+.colophon-sign figcaption { display: grid; gap: .2rem; }
+.colophon-name { color: var(--chrome-ink); font-family: Georgia, 'Times New Roman', serif; font-size: 1.125rem; letter-spacing: -.01em; }
+.colophon-note { max-width: 42em; }
+.colophon-lhp { color: var(--chrome-accent); font-weight: 600; letter-spacing: .12em; }
+.colophon-meta { display: grid; justify-items: end; gap: .35rem; text-align: right; }
+.colophon-meta p { margin: 0; }
+.colophon-copy { font-size: .75rem; opacity: .8; }
+.site-colophon a { color: var(--chrome-muted); text-decoration: none; transition: color .2s ease; }
+.site-colophon a:hover { color: var(--chrome-accent); }
+@media (max-width: 640px) {
+  .colophon-inner { flex-direction: column; align-items: flex-start; }
+  .colophon-meta { justify-items: start; text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) { .brand-mark, .brand-mark path { transition: none; } }
+
+/* Contact links: slightly larger, with an underline that grows on hover. */
+.bio-profiles a { font-size: .8125rem; background: linear-gradient(currentColor, currentColor) 0 calc(100% - .35rem) / 0 1px no-repeat; transition: color .2s ease, background-size .25s ease; }
+.bio-profiles a:hover { color: var(--bio-accent); background-size: 100% 1px; }
+.bio-portrait { border: 5px solid var(--bio-paper); box-shadow: 0 0 0 1px var(--bio-line), 0 18px 44px #071b1830; }
+
+/* Gallery index: match the serif headings used on the other section pages. */
+.gallery-header .gallery-eyebrow { color: var(--chrome-accent); font-size: .6875rem; font-weight: 600; letter-spacing: .17em; }
+.gallery-header h1 { color: var(--chrome-ink); font-family: Georgia, 'Times New Roman', serif; font-size: clamp(2.75rem, 5.2vw, 4rem); font-weight: 400; line-height: 1.12; letter-spacing: -.045em; }
+.gallery-header p { color: var(--chrome-muted); }
+.gallery-shell > section > h2 { display: flex; align-items: baseline; gap: 1rem; color: var(--chrome-ink); font-family: Georgia, 'Times New Roman', serif; font-size: 1.625rem; font-weight: 400; letter-spacing: -.02em; padding-bottom: .9rem; border-bottom: 1px solid var(--chrome-line); margin-bottom: 1.5rem; }
+.album-overlay h3 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-size: 1.6rem; letter-spacing: -.02em; }
+
+/* Published venues: set in the serif italic of the headings, in the accent tone — distinct without shouting. */
+.paper-venue-badge { color: var(--bio-accent, #27654f); font-family: Georgia, 'Times New Roman', serif; font-size: 1.08em; font-style: italic; font-weight: 400; letter-spacing: 0; }
+.paper-venue-badge em { font-style: italic; }
+.paper-venue > .paper-venue-badge { padding-inline: 0; }

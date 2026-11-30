@@ -35,6 +35,8 @@ header:
     show_search: true
     show_theme_chooser: true
     logo:
+      # One-line rose mark; turned 90° counter-clockwise it reads "LHP".
+      filename: "brand-mark.svg"
       text: "Hongpei Li"
 
 # Site footer
