@@ -6,7 +6,7 @@
 {{ $showYear := and (not $grouped) (not (findRE `\b(19|20)\d{2}\b` $venue 1)) }}
 <article class="paper-entry{{ if $published }} is-published{{ end }}"{{ if $grouped }} data-filter-values="{{ partial "portfolio/filter-values.html" (dict "page" $item "kind" "topic") | jsonify }}"{{ end }}>
   <div class="paper-heading">
-    <h3 class="paper-title"><a href="{{ $item.RelPermalink }}">{{ $item.Title }}</a></h3>
+    <h3 class="paper-title">{{ $item.Title }}</h3>
     {{ if partial "functions/has_attachments" $item }}
     <nav class="paper-links" aria-label="Resources for {{ $item.Title }}">
       {{ partial "page_links" (dict "page" $item "is_list" 1) }}

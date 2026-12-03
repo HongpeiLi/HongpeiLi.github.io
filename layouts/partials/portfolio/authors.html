@@ -1,10 +1,9 @@
+{{- /* Author names come from front matter: publications are not rendered, so they are not in the authors taxonomy. */ -}}
 {{- $owner := site.GetPage "/authors/admin" -}}
 {{- $ownerName := lower (trim $owner.Title " ") -}}
-{{- range $index, $author := .GetTerms "authors" -}}
+{{- range $index, $name := .Params.authors -}}
   {{- if gt $index 0 }}, {{ end -}}
-  {{- $highlight := or $author.Params.highlight_name (eq (lower (trim $author.LinkTitle " ")) $ownerName) -}}
-  {{- if $highlight }}<strong>{{ else }}<span>{{ end -}}
-    {{- if $author.RelPermalink -}}<a href="{{ $author.RelPermalink }}">{{ $author.LinkTitle }}</a>{{- else -}}{{ $author.LinkTitle }}{{- end -}}
-  {{- if $highlight }}</strong>{{ else }}</span>{{ end -}}
+  {{- $isOwner := or (eq $name "admin") (eq (lower (trim $name " ")) $ownerName) -}}
+  {{- if $isOwner }}<strong>{{ $owner.Title }}</strong>{{ else }}<span>{{ $name }}</span>{{ end -}}
   {{- with $.Params.author_notes }}{{ with index . $index }}<sup class="paper-author-note" title="{{ . }}" aria-label="{{ . }}">*</sup>{{ end }}{{ end -}}
 {{- end -}}
