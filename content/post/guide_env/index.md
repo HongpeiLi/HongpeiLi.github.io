@@ -1,143 +1,94 @@
 ---
-Title: Configure Your Server (Part II) -- Python Environment
+Title: "Server Setup, Part II: Python Environments with Conda"
 Date: 2025-06-17
-summary: Set up Anaconda and manage Python environments for deep learning on a server or cluster.
+summary: Install conda on a server, manage per-project environments and packages, and configure mirrors.
 topic: Research infrastructure
 Categories:
-- Guide  
-- LLM  
-Commentable: true  
+- Guide
+- LLM
+Commentable: true
 series: configure server
 pager: true
 ---
 
-_This guide will walk you through setting up a server or cluster for deep learning tasks, particularly for Large Language Models (LLMs). The content was originally documented in my `wolai` notes and is now shared here. Feel free to ask questions in the comments!_
+_This series records how I set up a remote GPU server for deep learning work. [Part I](../guide_ssh/) covers SSH and Git; this part covers Python environments._
 
+Conda manages isolated environments, each with its own Python version and packages. On a shared server this keeps projects from interfering with each other and avoids depending on the system Python.
 
-## A Beginner's Guide to Anaconda: Installation and Essential Commands
+## Choosing a distribution
 
-Welcome to the world of data science\! If you're diving into Python for analytics, machine learning, or scientific computing, you'll quickly hear about **Anaconda**. It's an all-in-one platform that simplifies package management and environment deployment, letting you focus on your code instead of wrestling with dependencies.
+There are three common installers:
 
-This guide will walk you through installing Anaconda and mastering the essential commands to get you up and running. 🚀
+- **Anaconda** includes several hundred preinstalled packages and needs several gigabytes.
+- **Miniconda** includes only conda and Python. Packages are installed as needed.
+- **Miniforge** is similar to Miniconda but uses the community `conda-forge` channel by default.
 
-### 1\. Installation
+On a server, Miniconda or Miniforge is usually the better choice. The packages in Anaconda's default channels are covered by Anaconda's terms of service, which require a paid license for some organizations; if this applies to your institution, Miniforge avoids the issue. The commands below are the same for all three.
 
-First, you need to download the installer for your operating system. While you can always go to the [official Anaconda website](https://www.anaconda.com/download), you can also download it directly from the command line on a Linux system.
+## Installation
 
-Open your terminal and use `curl` to fetch the installer script.
+Download the installer for Linux and run it. For Anaconda (check the [archive](https://repo.anaconda.com/archive/) for the current version):
 
 ```bash
-# Fetches the Anaconda installer script
 curl -O https://repo.anaconda.com/archive/Anaconda3-2024.10-1-Linux-x86_64.sh
-```
-
-Once the download is complete, run the script using `bash`.
-
-```bash
-# Runs the installer script
 bash Anaconda3-2024.10-1-Linux-x86_64.sh
 ```
 
-The installer will prompt you to review the license agreement and confirm the installation location. For most users, the default settings are fine.
+The installer asks you to accept the license and choose an install location; the default under your home directory is fine. When it asks whether to run `conda init`, answer yes. This adds a block to `~/.bashrc` so that `conda` is available in new shells.
 
-Crucially, the installer will ask if you want to initialize Anaconda3 by running `conda init`. **You should say yes\!** This step automatically configures your shell (e.g., `.bashrc` file) so that `conda` commands are available every time you open a new terminal.
+Open a new shell afterwards. The prompt should begin with `(base)`, which means the default environment is active. If you prefer not to activate it automatically, run `conda config --set auto_activate_base false`.
 
-After the installation finishes, close and reopen your terminal for the changes to take effect. You should see `(base)` appear before your prompt, indicating that you are in Anaconda's default `base` environment.
+## Environments
 
------
+Create one environment per project rather than installing into `base`.
 
-### 2\. Managing Environments
+| Task                          | Command                                  |
+| ----------------------------- | ---------------------------------------- |
+| Create an environment         | `conda create -n my_project python=3.11` |
+| Activate it                   | `conda activate my_project`              |
+| Deactivate                    | `conda deactivate`                       |
+| List environments             | `conda env list`                         |
+| Remove an environment         | `conda remove -n my_project --all`       |
+| Export to a file              | `conda env export > environment.yml`     |
+| Recreate from a file          | `conda env create -f environment.yml`    |
 
-The single most powerful feature of Anaconda is **environment management**. An environment is an isolated directory containing a specific collection of packages and a specific Python version. This prevents conflicts where one project needs `pandas` version 1.5 and another needs version 2.0.
+## Packages
 
-Here are the commands you'll use every day:
+Packages are installed into the active environment.
 
-  * **Create a new environment:**
+| Task                          | Command                                    |
+| ----------------------------- | ------------------------------------------ |
+| Install packages              | `conda install numpy pandas matplotlib`    |
+| List installed packages       | `conda list`                               |
+| Update a package              | `conda update pandas`                      |
+| Update everything             | `conda update --all`                       |
+| Remove a package              | `conda remove matplotlib`                  |
 
-    ```bash
-    # Creates an environment named 'my_project' with Python 3.9
-    conda create -n my_project python=3.9
-    ```
+`pip` also works inside a conda environment and installs into it. When mixing the two, install conda packages first and pip packages afterwards, since conda does not track what pip installed. PyTorch is a common case: recent releases are distributed through pip rather than conda, so use the command generated on [pytorch.org](https://pytorch.org/get-started/locally/) for your CUDA version.
 
-  * **Activate an environment:** Before you can use an environment, you must activate it.
+## Mirrors
 
-    ```bash
-    # Activate the environment
-    conda activate my_project
-    ```
+Downloads from the default servers can be slow from some regions, including mainland China. pip and conda are configured separately.
 
-    Your terminal prompt will change from `(base)` to `(my_project)`.
-
-  * **Deactivate an environment:** To return to the base environment.
-
-    ```bash
-    # Deactivate the current environment
-    conda deactivate
-    ```
-
-  * **List all environments:** See all the environments you've created.
-
-    ```bash
-    # Lists all conda environments on your system
-    conda env list
-    ```
-
-  * **Remove an environment:** When you're done with a project, you can delete its environment to save space.
-
-    ```bash
-    # Removes the specified environment and all its packages
-    conda remove -n my_project --all
-    ```
-
------
-
-### 3\. Managing Packages
-
-Anaconda makes installing complex data science libraries like NumPy, pandas, and Scikit-learn a breeze. It automatically handles all the underlying dependencies for you.
-
-  * **Install packages:** Install one or more packages into the currently active environment.
-
-    ```bash
-    # First, make sure you are in the correct environment
-    conda activate my_project
-
-    # Install packages from the default anaconda channel
-    conda install numpy pandas matplotlib scikit-learn
-    ```
-
-  * **List installed packages:** See what's installed in your active environment.
-
-    ```bash
-    conda list
-    ```
-
-  * **Update packages:** Keep your packages up-to-date.
-
-    ```bash
-    # Update a specific package
-    conda update pandas
-
-    # Update all packages in the environment
-    conda update --all
-    ```
-
-  * **Remove a package:**
-
-    ```bash
-    conda remove matplotlib
-    ```
-
------
-
-### 4\. Pro Tip: Speed Up Downloads with a Mirror
-
-Sometimes, downloading packages from the default repositories can be slow depending on your location. You can configure `conda` and its companion package manager, `pip`, to use a faster regional mirror.
-
-For example, to use the Tsinghua University mirror in China, you can set the configuration for `pip` (which `conda` often uses as a fallback).
+For pip, set a mirror index, for example the Tsinghua (TUNA) mirror:
 
 ```bash
-# Sets the default package download URL for pip to a faster mirror
 pip config set global.index-url https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple
 ```
 
-This tells `pip` to fetch packages from the specified mirror, which can result in significantly faster downloads.
+For conda, edit `~/.condarc`. The configuration recommended by TUNA is:
+
+```yaml
+channels:
+  - defaults
+show_channel_urls: true
+default_channels:
+  - https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+  - https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/r
+  - https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/msys2
+custom_channels:
+  conda-forge: https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud
+  pytorch: https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud
+```
+
+Run `conda clean -i` afterwards to clear the cached index. The [TUNA help page](https://mirrors.tuna.tsinghua.edu.cn/help/anaconda/) lists the current configuration.

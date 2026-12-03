@@ -20,7 +20,7 @@ superuser: true
 highlight_name: true
 
 # Role/position/tagline
-role: Large-Scale Optimization
+role: PhD Student, Northwestern University
 
 # Organizations/Affiliations to display in Biography blox
 organizations:
@@ -80,16 +80,8 @@ education:
     institution_short: Shanghai University of Finance and Economics
     program: Pilot Class · Research Institute for Interdisciplinary Science
     highlights: ['GPA 3.77/4.0', 'Class rank 5/18']
-    details_label: Academic details & coursework
     date_start: 2021-09-01
     date_end: 2025-06-30
-    summary: |
-      - Average Score: 89.44/100  GPA: 3.77/4.0
-      - Class Ranking: 5/18  Grade Ranking: 7/118
-      - Main Courses included:
-        - Mathematics: Discrete Mathematics, Linear Algebra, Mathematical Analysis, Probability, Mathematical Statistics, Stochastic Process, Numerical Computation Method, Game Theory, Dynamic Programming, High-Dimensional Data Analysis, Data-Driven Decision Making, Operations Management, Linear & Nonlinear Programming, Advanced Operations Research
-        - Computer Science: Python, C++, Data Structure, Data Mining, Machine Learning, Deep Learning,  Advanced Program Design and Experiment, Algorithmic Design & Analysis
-        - Economics: Microeconomics, Macroeconomics, Economic Management of Computer Application, Econometrics, Money and Banking
 work:
   - position: LLM & OPT Researcher
     company_name: QingTian Lab, Cardinal Operations
@@ -103,32 +95,19 @@ work:
   - position: Teaching Assistant of Advanced Operations Research
     position_short: Teaching Assistant · Advanced Operations Research
     summary_short: Supported online and weekly tutorials, answered student questions, and graded homework and exams.
-    details_label: Course topics & responsibilities
     company_name: Prof. Bo Jiang (RIIS@SUFE)
     company_url: ''
     company_logo: ''
     date_start: 2024-02-04
     date_end: 2024-06-30
-    summary: |
-      - Syllabus: 
-        This course mainly focuses on the fields of Operations Research, including Optimization Theory, Integer Programming, Revenue Management, Constrained & Unconstrained Optimization, Robust Optimization.
-      - Responsibility:
-        online tutorial, weekly tutorial, assisting students with related questions and grading of the homework and exams.
   - position: TA of OOAD (Object-Oriented Analysis and Design )
     position_short: Teaching Assistant · Object-Oriented Analysis & Design
     summary_short: Supported tutorials and student questions, and guided course projects in Kotlin.
-    details_label: Course topics & responsibilities
     company_name: Prof. Bundit Laekhanukit (ITCS@SUFE)
     company_url: ''
     company_logo: ''
     date_start: 2023-09-14
     date_end: 2024-01-31
-    summary: |
-      - Syllabus: 
-        This course mainly focuses on understanding the principles of object-oriented programming and design.
-      - Responsibility:
-        online tutorial, weekly tutorial, assisting students with related questions and guiding the students to complete projects using Kotlin.
-
 # Skills
 # Add your own SVG icons to `assets/media/icons/`
 skills:

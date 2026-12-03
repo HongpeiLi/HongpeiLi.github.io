@@ -1,120 +1,83 @@
 ---
 Title: Accelerating Nonlinear Programming on GPUs
 Date: 2025-08-12
-summary: GPU-accelerated nonlinear programming with rAPDHG and L-BFGS-B, including a Fisher market equilibrium application.
+summary: A GPU solver for convex programs with linear and box constraints, combining restarted adaptive PDHG with L-BFGS-B, tested on CES Fisher markets.
 topic: GPU optimization
 Categories:
-- Guide  
-- LLM  
+- Optimization
 - GPU
 - CUDA Kernel
-Commentable: true  
+Commentable: true
 ---
 
+This note describes a GPU solver I have been developing for convex nonlinear programs with linear equality and box constraints. It combines restarted adaptive PDHG (rAPDHG) with a GPU implementation of L-BFGS-B, which handles the primal subproblem. On Fisher market equilibrium problems with CES utilities and 800,000 or more variables, it is 6 to 23 times faster than Mosek.
 
-# 🚀 Accelerating Nonlinear Programming on GPUs: rAPDHG + L-BFGS-B for Large-Scale Problems
+The code is available at [github.com/Lhongpei/PDNLP](https://github.com/Lhongpei/PDNLP/).
 
-Solving large-scale **Nonlinear Programming (NLP)** problems efficiently is a challenge — especially when the problem includes **linear equality constraints** and **box constraints**. Traditional CPU-based solvers can be fast for small problems, but when you scale up to millions of variables, they start to feel… well, a bit like dial-up internet.
+## Problem and method
 
-In this post, I’ll walk you through a **GPU-accelerated solver** I’ve been building, combining two powerful ideas:
-
-* **Restarted Adaptive Primal-Dual Hybrid Gradient (rAPDHG)**
-* **L-BFGS-B** for exact primal subproblem solves
-
-The result? A method that **runs circles around Mosek** (a top-tier commercial optimizer) on certain large-scale problems — particularly the **Fisher market equilibrium problem with CES utilities**.
-
-The source code is publicly available at https://github.com/Lhongpei/PDNLP/.
-
----
-
-## 💡 The Core Idea
-
-We’re solving problems of the form:
+We consider
 
 $$
 \begin{aligned}
 & \min_{x} && f(x) \\
 & \text{s.t.} && Ax = b \\
-& && l \leq x \leq u
+& && l \leq x \leq u,
 \end{aligned}
 $$
 
-Here, $f(x)$ is smooth and convex.
-The **PDHG** algorithm is a natural choice — it alternates between primal and dual updates:
+where $f$ is smooth and convex. PDHG alternates a primal step and an extrapolated dual step:
 
 $$
 \begin{aligned}
-x^{k+1} &= \arg\min_{l \leq x \leq u} \; f(x) + y^\top (Ax - b) + \frac{1}{2\tau^{k+1}} \|x - x^{k-1}\|^2 \\
-y^{k+1} &= y^k + \delta^{k+1}\big(A(2x^{k+1} - x^k) - b\big)
+x^{k+1} &= \arg\min_{l \leq x \leq u} \; f(x) + (y^k)^\top (Ax - b) + \frac{1}{2\tau^{k+1}} \|x - x^{k}\|^2 \\
+y^{k+1} &= y^k + \delta^{k+1}\big(A(2x^{k+1} - x^k) - b\big).
 \end{aligned}
 $$
 
-The **primal subproblem** is a box-constrained nonlinear optimization problem.
-Instead of approximating it, we **solve it exactly** using a GPU-accelerated **L-BFGS-B**. This gives us:
+The primal step is itself a box-constrained nonlinear problem. A common alternative is to linearize $f$, as in Condat–Vũ type methods, but then the primal step size must be bounded by the Lipschitz constant of $\nabla f$. For the Fisher market objective below, $\nabla f$ is not globally Lipschitz on the feasible set, because the logarithm and the power terms blow up near zero. We therefore keep $f$ in the subproblem and solve it to a tight tolerance with L-BFGS-B. Box constraints are handled inside L-BFGS-B, so they do not need to be dualized.
 
-* More accurate primal solutions
-* Better stability when constraints are tight
-* Faster convergence overall
+To speed up the outer iteration, we use adaptive step sizes and restarts in the style of PDLP.
 
-For acceleration, we add **Adaptive step size with restarts** — boosting PDHG’s convergence speed.
+## Implementation
 
----
+- The primal subproblem is solved with an adaptation of [cuLBFGSB](https://github.com/raymondyfei/lbfgsb-gpu), a CUDA implementation of L-BFGS-B, called inside the rAPDHG loop.
+- The current code is specialized to the Fisher market problem. A general interface for other NLPs is planned but was not available at the time of writing (August 2025).
 
-## 🔧 Implementation Notes
+## Test problem: Fisher market with CES utilities
 
-* We adapted the **[cuLBFGSB](https://github.com/raymondyfei/lbfgsb-gpu)** CUDA implementation, integrating it into our rAPDHG loop.
-* This lets us handle **box constraints** directly inside the primal step — no dualization tricks needed.
-* The code is currently specialized for the Fisher market problem but will eventually support more general NLPs.
-
----
-
-## 📊 Case Study: Fisher Market Equilibrium with CES Utilities
-
-**The Fisher market problem** with CES utilities can be formulated as:
+With $n$ buyers, $m$ goods, budgets $w_i$, and CES utilities with parameter $p$, the equilibrium allocation solves the Eisenberg–Gale program
 
 $$
 \begin{aligned}
 & \min_{x} && -\sum_{i=1}^{n} w_i \log \left( \sum_{j=1}^{m} u_{ij} x_{ij}^p \right)^{1/p} \\
-& \text{s.t.} && \sum_{i=1}^{n} x_{ij} = 1, \quad \forall j \\
-& && x_{ij} \ge 0
+& \text{s.t.} && \sum_{i=1}^{n} x_{ij} = 1, \quad j = 1, \dots, m \\
+& && x_{ij} \ge 0.
 \end{aligned}
 $$
 
-For Mosek, we reformulated it into a **conic program** with power and exponential cones.
-For our solver, we tackled it directly via rAPDHG + L-BFGS-B.
-
-We stop when the **relative residual**:
+For Mosek, we reformulate the problem as a conic program with power and exponential cones. Our solver works with the formulation above directly and stops when
 
 $$
-r = \max(r_{\text{primal}}, r_{\text{dual}}) < 1\times 10^{-4}
+r = \max(r_{\text{primal}}, r_{\text{dual}}) < 10^{-4},
 $$
 
----
+where $r_{\text{primal}}$ and $r_{\text{dual}}$ are relative primal and dual residuals.
 
-## ⚡ Benchmark Results
+## Results
 
-| Agents (n) | Goods (m) | Variables | Mosek (s) | Our Solver (s) | Speedup |
-| ---------- | --------- | --------- | --------- | -------------- | ------- |
-| 1,000      | 400       | 80,000    | 1.60      | **1.33**       | 1.2×    |
-| 10,000     | 4,000     | 800,000   | 29.13     | **2.75**       | 10.6×   |
-| 100,000    | 4,000     | 8M        | 218.56    | **9.48**       | 23.1×   |
-| 100,000    | 5,000     | 10M       | 302.05    | **20.98**      | 14.4×   |
-| 1M         | 10,000    | 20M       | 556.57    | **87.61**      | 6.4×    |
+| Buyers (n) | Goods (m) | Variables | Mosek (s) | rAPDHG + L-BFGS-B (s) | Speedup |
+| ---------- | --------- | --------- | --------- | --------------------- | ------- |
+| 1,000      | 400       | 80,000    | 1.60      | 1.33                  | 1.2×    |
+| 10,000     | 4,000     | 800,000   | 29.13     | 2.75                  | 10.6×   |
+| 100,000    | 4,000     | 8M        | 218.56    | 9.48                  | 23.1×   |
+| 100,000    | 5,000     | 10M       | 302.05    | 20.98                 | 14.4×   |
+| 1M         | 10,000    | 20M       | 556.57    | 87.61                 | 6.4×    |
 
-**Takeaway:** As the problem size scales, the GPU solver’s advantage becomes huge — over **23× faster** in some cases.
+The variable count is below $n \times m$ because the utility matrices are sparse: only pairs with $u_{ij} > 0$ enter the model.
 
----
+On the smallest instance the two solvers take about the same time. From 800,000 variables upward the GPU solver is 6 to 23 times faster. The speedup does not increase monotonically with size; it is largest at 8M variables and falls to 6.4× on the largest instance.
 
-## 🗺️ Roadmap
+## Remarks
 
-* ✅ Fisher problem solver
-* 🔜 General-purpose API
-* 🔜 Full documentation
-
----
-
-**Final Thoughts:**
-By pairing **exact GPU-accelerated subproblem solves** with an **accelerated primal-dual method**, we can push large-scale NLP solving into a new performance regime. While still in development, this approach shows promise for domains like economics, network optimization, and large-scale resource allocation.
-
-If you’re working on similar problems or want to try this out, feel free to reach out at `ishongpeili@gmail.com`.
-
+The approach applies whenever the primal subproblem, with box constraints only, can be solved efficiently on the GPU. Besides Fisher markets, this includes other resource allocation and network problems with a smooth convex objective and linear coupling constraints. Questions and comments are welcome at `ishongpeili@gmail.com`.

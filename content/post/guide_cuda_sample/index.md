@@ -1,107 +1,80 @@
 ---
-Title: Unlocking Your GPU's Potential--A Guide to CUDA Samples and Performance Testing
+Title: Measuring GPU Bandwidth and Topology with the CUDA Samples
 Date: 2025-06-17
-summary: Build NVIDIA CUDA samples and use them to test GPU performance and connectivity.
+summary: Build NVIDIA's CUDA samples and use them, together with nvidia-smi, to check transfer bandwidth and the interconnect between GPUs.
 topic: GPU computing
 Categories:
-- Guide  
-- LLM  
+- Guide
+- LLM
 - GPU
-Commentable: true  
+Commentable: true
 ---
 
-If you're delving into GPU computing with NVIDIA CUDA, understanding your hardware's capabilities and interconnections is crucial. The CUDA samples provide an excellent starting point for this exploration. This guide will walk you through downloading these samples, compiling them, and then using them to assess your GPU's performance and connectivity.
+Before running multi-GPU jobs on a new machine, it helps to know how fast data moves between the host and each GPU, and between the GPUs themselves. NVIDIA's [CUDA samples](https://github.com/NVIDIA/cuda-samples) include two small programs for this, and `nvidia-smi` shows how the GPUs are connected. This note covers building the samples and reading the results.
 
-## Getting the CUDA Samples
+## Prerequisites
 
-The first order of business is to get your hands on the CUDA samples. While the link you provided points to a specific file, it's generally best to clone the entire repository to get all the examples and necessary build files.
+- An NVIDIA driver and the CUDA Toolkit, with `nvcc` on your `PATH` (typically `export PATH=/usr/local/cuda/bin:$PATH`).
+- Git, CMake, and a C++ compiler. On Ubuntu: `sudo apt install git cmake build-essential`.
 
-1.  **Install Git (if you haven't already):**
-    If you don't have Git installed, you'll need it to clone the repository. On Ubuntu/Debian, you can install it with:
-    ```bash
-    sudo apt update
-    sudo apt install git
-    ```
-    For other operating systems, refer to the Git official documentation.
+## Building the samples
 
-2.  **Clone the Repository:**
-    Open your terminal and navigate to the directory where you want to store the samples. Then, execute the following command:
-    ```bash
-    git clone https://github.com/NVIDIA/cuda-samples.git
-    ```
-    This will create a `cuda-samples` directory containing all the sample code.
+Clone the repository and check out the tag that matches your CUDA Toolkit version (see `nvcc --version`). The default branch may require a newer toolkit than the one installed.
 
-## Building the CUDA Samples
+```bash
+git clone https://github.com/NVIDIA/cuda-samples.git
+cd cuda-samples
+git checkout v12.8   # replace with your toolkit version
+```
 
-Once you have the samples, you'll need to compile them. The `cuda-samples` repository typically uses CMake for its build system, which simplifies the process across different platforms.
+Recent versions of the repository build with CMake. Build out of source:
 
-1.  **Navigate to the Samples Directory:**
-    ```bash
-    cd cuda-samples
-    ```
+```bash
+mkdir build && cd build
+cmake ..
+make -j$(nproc)
+```
 
-2.  **Create a Build Directory:**
-    It's good practice to build outside the source directory to keep things clean.
-    ```bash
-    mkdir build
-    cd build
-    ```
+If CMake cannot find CUDA, check that `nvcc` is on your `PATH`. Building every sample takes a while. Older tags use a Makefile in each sample's directory instead of CMake; in that case run `make` in the two directories used below.
 
-3.  **Run CMake:**
-    CMake will configure the build system based on your environment.
-    ```bash
-    cmake ..
-    ```
-    *Self-correction: Ensure you have CMake installed (`sudo apt install cmake` on Ubuntu/Debian) and that your CUDA Toolkit is properly installed and configured in your `PATH` and `LD_LIBRARY_PATH` environment variables. If not, CMake might complain about not finding CUDA.*
+## Host–device bandwidth: `bandwidthTest`
 
-4.  **Build the Samples:**
-    Now, compile all the samples using `make`. The `-j` flag can speed up compilation by using multiple CPU cores.
-    ```bash
-    make -j$(nproc)
-    ```
-    This process might take some time, depending on your system's specifications.
+```bash
+cd ~/cuda-samples/build/Samples/1_Utilities/bandwidthTest
+./bandwidthTest
+```
 
-## Single GPU Performance Testing (Bandwidth)
+Adjust the path if you cloned the repository elsewhere. The program reports three numbers for the selected GPU:
 
-After a successful build, you can start running performance tests. The `bandwidthTest` utility is excellent for assessing the memory bandwidth between your GPU and its global memory.
+- **Host to device** and **device to host**: copies between pinned host memory and GPU memory. These are limited by the PCIe link. A result well below the link's rated bandwidth can mean that the GPU sits in a slot with fewer lanes or a lower PCIe generation than expected; `nvidia-smi -q` shows the current link width and generation.
+- **Device to device**: copies within GPU memory, limited by the GPU's memory bandwidth.
 
-1.  **Navigate to the `bandwidthTest` executable:**
-    ```bash
-    cd ~/cuda-samples/build/Samples/1_Utilities/bandwidthTest
-    ```
-    *(Note: The `~/` indicates your home directory. Adjust the path if you cloned the repository elsewhere.)*
+## Bandwidth and latency between GPUs: `p2pBandwidthLatencyTest`
 
-2.  **Run the test:**
-    ```bash
-    ./bandwidthTest
-    ```
-    This test will output the measured host-to-device, device-to-host, and device-to-device memory transfer rates, providing valuable insights into your GPU's memory subsystem performance.
+```bash
+cd ~/cuda-samples/build/Samples/5_Domain_Specific/p2pBandwidthLatencyTest
+./p2pBandwidthLatencyTest
+```
 
-## Inter-GPU Transfer Testing (P2P Bandwidth and Latency)
+The program first reports which GPU pairs support peer-to-peer (P2P) access. It then prints matrices of unidirectional and bidirectional bandwidth, and of latency, for every pair, once with P2P disabled (copies staged through host memory) and once with P2P enabled. Pairs connected by NVLink show much higher bandwidth with P2P enabled. If P2P is unsupported for a pair, the enabled and disabled matrices are similar.
 
-If you have multiple GPUs in your system, testing the direct peer-to-peer (P2P) transfer performance is crucial for applications that involve significant data exchange between GPUs.
+NVIDIA's [nvbandwidth](https://github.com/NVIDIA/nvbandwidth) tool covers the same measurements in more detail and is worth using for a more thorough check.
 
-1.  **Navigate to the `p2pBandwidthLatencyTest` executable:**
-    ```bash
-    cd ~/cuda-samples/build/Samples/5_Domain_Specific/p2pBandwidthLatencyTest
-    ```
+## Interconnect topology: `nvidia-smi topo -m`
 
-2.  **Run the test:**
-    ```bash
-    ./p2pBandwidthLatencyTest
-    ```
-    This utility will enumerate your GPUs and report the direct P2P bandwidth and latency between each pair of GPUs that support the feature. It will also indicate if P2P is not supported for certain connections, often requiring NVLink or PCIe direct access features.
+```bash
+nvidia-smi topo -m
+```
 
-## Understanding GPU Connectivity with `nvidia-smi topo -m`
+This prints a matrix showing how each pair of GPUs (and NICs) is connected, along with each GPU's CPU and NUMA affinity. The entries, roughly from fastest to slowest:
 
-Beyond synthetic benchmarks, understanding the physical and logical connections between your GPUs is vital. The `nvidia-smi` utility, part of the NVIDIA driver installation, provides a powerful tool for this.
+| Entry  | Path between the two devices                                              |
+| ------ | ------------------------------------------------------------------------- |
+| `NV#`  | A bonded set of `#` NVLinks                                               |
+| `PIX`  | At most one PCIe bridge                                                   |
+| `PXB`  | Multiple PCIe bridges, without passing through the host bridge            |
+| `PHB`  | A PCIe host bridge (typically the CPU)                                    |
+| `NODE` | PCIe and the interconnect between host bridges within one NUMA node       |
+| `SYS`  | PCIe and the interconnect between NUMA nodes (e.g. QPI/UPI between sockets) |
 
-1.  **Execute the command:**
-    ```bash
-    nvidia-smi topo -m
-    ```
-    This command will generate a topology map of your GPUs, indicating how they are connected (e.g., via PCIe, NVLink, or CPU bridges). This output is invaluable for debugging multi-GPU setups and optimizing your applications for data locality and transfer efficiency. You'll see symbols like `NV` for NVLink, `PHB` for PCIe Host Bridge, and `SYS` for System/CPU connections.
-
----
-
-By following these steps, you've successfully downloaded, built, and executed essential CUDA samples to benchmark your GPU's performance and understand its connectivity. These insights are fundamental for developing high-performance CUDA applications and optimizing your multi-GPU setups. Keep experimenting with the other samples to deepen your understanding of CUDA's capabilities!
+The matrix explains the numbers from `p2pBandwidthLatencyTest`: `NV#` pairs should be fastest, and `SYS` pairs slowest, since their traffic crosses CPU sockets. When a job uses only some of the GPUs, choosing GPUs that are connected by NVLink, or at least within the same NUMA node, avoids the slowest paths. The CPU affinity column shows which cores to pin data-loading processes to for each GPU.
