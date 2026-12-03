@@ -1,0 +1,7 @@
+{{- /* Assets for the interactive figures in the D-PDLP post (layouts/shortcodes/dpdlp-figure.html). */ -}}
+{{- if and .IsPage (.HasShortcode "dpdlp-figure") -}}
+  {{- $css := resources.Get "css/dpdlp-figures.css" | minify | fingerprint -}}
+  {{- $js := resources.Get "js/dpdlp-figures.js" | minify | fingerprint -}}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}">
+  <script src="{{ $js.RelPermalink }}" defer></script>
+{{- end -}}

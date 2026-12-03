@@ -1,0 +1,7 @@
+{{- /* Collapsible derivation for the D-PDLP post. Usage: {{< dpdlp-details "Title" >}} markdown {{< /dpdlp-details >}} */ -}}
+<details class="dp-details">
+  <summary>{{ .Get 0 }}</summary>
+  <div class="dp-details__body">
+{{ .Inner | .Page.RenderString (dict "display" "block") }}
+  </div>
+</details>
