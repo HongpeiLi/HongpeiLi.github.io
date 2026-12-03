@@ -13,7 +13,7 @@
       <p class="catalog-description">{{ $content.description }}</p>
     </div>
     <div class="catalog-overview">
-      <a href="{{ .link_url | relURL }}"{{ if hasPrefix .link_url "http" }} target="_blank" rel="noopener"{{ end }}>{{ .link_label }} <span aria-hidden="true">↗</span></a>
+      {{ with .link_url }}<a href="{{ . | relURL }}"{{ if hasPrefix . "http" }} target="_blank" rel="noopener"{{ end }}>{{ $.link_label }} <span aria-hidden="true">↗</span></a>{{ end }}
       <p>{{ .meta }}</p>
     </div>
   </header>

@@ -1,6 +1,6 @@
 {{ $content := .wcBlock.content }}
 {{ $posts := (where site.RegularPages "Section" "post").ByDate.Reverse }}
-{{ partial "portfolio/hero.html" (dict "content" $content "link_url" "post/index.xml" "link_label" "RSS feed" "meta" (printf "%d articles" (len $posts))) }}
+{{ partial "portfolio/hero.html" (dict "content" $content "meta" (printf "%d articles" (len $posts))) }}
 <div class="catalog-shell catalog-body" data-filter-collection data-filter-param="tag" data-filter-singular="article" data-filter-plural="articles">
   <header class="catalog-list-heading"><h2>All articles</h2><span>Newest first</span></header>
   {{ partial "portfolio/filters.html" (dict "pages" $posts "kind" "tag" "plural" "articles" "results_id" "journal-results") }}
