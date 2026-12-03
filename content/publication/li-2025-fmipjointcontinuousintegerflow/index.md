@@ -10,13 +10,13 @@ authors:
 - Dongdong Ge
 - Mengdi Wang
 - Yinyu Ye
-date: '2025-01-01'
+date: '2026-04-01'
 publishDate: '2025-12-05T10:49:17.652622Z'
 # Shown under "Selected research" on the homepage.
 home_selected: true
 publication_types:
 - manuscript
-publication: '*International Conference on Learning Representations (ICLR 2026)*'
+publication: '*International Conference on Learning Representations*'
 url_pdf: https://arxiv.org/pdf/2507.23390
 url_code: https://github.com/Lhongpei/FMIP
 ---
