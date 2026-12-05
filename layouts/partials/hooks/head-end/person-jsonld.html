@@ -1,0 +1,40 @@
+{{- /* schema.org Person on the homepage, so search engines can tie the site to its owner and profiles. Name, avatar and profile links come from content/authors/admin; research areas from the homepage bio block. */ -}}
+{{- if .IsHome -}}
+{{- with site.GetPage "/authors/admin" -}}
+  {{- $sameAs := slice -}}
+  {{- range .Params.profiles -}}
+    {{- if and .url (not (hasPrefix .url "mailto:")) -}}{{- $sameAs = $sameAs | append .url -}}{{- end -}}
+  {{- end -}}
+  {{- $areas := slice -}}
+  {{- range $.Params.sections -}}
+    {{- if eq .block "academic-bio" -}}
+      {{- range .content.research.areas -}}{{- $areas = $areas | append .title -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $person := dict
+    "@context" "https://schema.org"
+    "@type" "Person"
+    "@id" ("/#person" | absURL)
+    "name" (trim .Title " ")
+    "givenName" .Params.first_name
+    "familyName" .Params.last_name
+    "url" ("/" | absURL)
+    "jobTitle" "PhD Student"
+    "affiliation" (dict
+      "@type" "CollegeOrUniversity"
+      "name" "Northwestern University"
+      "url" "https://www.northwestern.edu/"
+      "department" (dict
+        "@type" "Organization"
+        "name" "Department of Industrial Engineering and Management Sciences"
+        "url" "https://www.iems.northwestern.edu/"))
+    "alumniOf" (dict
+      "@type" "CollegeOrUniversity"
+      "name" "Shanghai University of Finance and Economics")
+    "sameAs" $sameAs
+  -}}
+  {{- with $areas -}}{{- $person = merge $person (dict "knowsAbout" .) -}}{{- end -}}
+  {{- with .Resources.GetMatch "avatar*" -}}{{- $person = merge $person (dict "image" (.Fill "400x400 Center webp").Permalink) -}}{{- end }}
+<script type="application/ld+json">{{ $person | jsonify | safeJS }}</script>
+{{- end -}}
+{{- end -}}

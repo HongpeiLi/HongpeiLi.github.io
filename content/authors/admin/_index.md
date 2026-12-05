@@ -40,7 +40,7 @@ profiles:
   - icon: brands/linkedin
     url: https://www.linkedin.com/in/hongpei-li-7496722a2/
   - icon: academicons/google-scholar
-    url: https://scholar.google.com/citations?user=ZXiUF98AAAAJ&hl=en&authuser=2
+    url: https://scholar.google.com/citations?user=ZXiUF98AAAAJ
   - icon: academicons/orcid
     url: https://orcid.org/0009-0000-3001-8883
 
