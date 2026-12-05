@@ -3,6 +3,7 @@ Title: Accelerating Nonlinear Programming on GPUs
 Date: 2025-08-12
 summary: A GPU solver for convex programs with linear and box constraints, combining restarted adaptive PDHG with L-BFGS-B, tested on CES Fisher markets.
 topic: GPU optimization
+card_art: solve-time
 Categories:
 - Optimization
 - GPU

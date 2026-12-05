@@ -1,0 +1,51 @@
+{{ define "main" }}
+{{- /* Blog post page. Editorial layout: optional full-width line drawing (front matter `card_art`, assets/post-art/<name>.svg) that fades as the page scrolls; date, title and standfirst (`summary`); then the body in a 760px column. Styles: assets/css/custom.css, "Blog post page". */ -}}
+
+{{ with .Params.card_art }}{{ with resources.Get (printf "post-art/%s.svg" .) }}
+<div class="post-banner" data-post-banner aria-hidden="true">
+  <div class="post-banner__art">{{ .Content | safeHTML }}</div>
+</div>
+{{ end }}{{ end }}
+
+<div class="post-layout mx-auto flex max-w-screen-xl{{ with .Params.card_art }} has-banner{{ end }}">
+  {{ partial "components/sidebar.html" (dict "context" . "no_sidebar" true) }}
+  <article class="w-full break-words flex min-w-0 justify-center pb-8 pr-[calc(env(safe-area-inset-right)-1.5rem)]">
+    <main class="w-full min-w-0 max-w-6xl px-6 pt-4 md:px-12">
+      <div class="post-wrap">
+        {{- /* The contents list sits in the left margin, so the text column stays centred on the page. */ -}}
+        {{ partial "components/toc.html" . }}
+
+        <header class="post-head">
+          <p class="post-eyebrow">
+            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
+            {{ if ne .Params.reading_time false }}<span aria-hidden="true">·</span><span>{{ .ReadingTime }} min read</span>{{ end }}
+            {{ if ne .Params.share false }}
+            <button type="button" class="share-btn share-btn--small" data-share-open>
+              {{ partial "functions/get_icon" (dict "name" "hero/arrow-up-on-square" "attributes" "aria-hidden=\"true\"") }}
+              <span>Share</span>
+            </button>
+            {{ end }}
+          </p>
+          <h1 class="post-title">{{ .Title }}</h1>
+          {{ with .Params.summary }}<p class="post-standfirst">{{ . | markdownify }}</p>{{ end }}
+        </header>
+
+        <div class="post-content">
+          {{ .Content }}
+        </div>
+
+        {{ partial "components/last-edited.html" . }}
+      </div>
+
+      <div class="container mx-auto prose prose-slate lg:prose-xl dark:prose-invert mt-5">
+        {{ .Scratch.Set "invert_pager" true }}
+        {{ partial "page_footer" . }}
+      </div>
+    </main>
+  </article>
+</div>
+{{ $post := resources.Get "js/post.js" | minify | fingerprint }}
+<script src="{{ $post.RelPermalink }}" defer></script>
+{{ if .Params.card_art }}{{ $banner := resources.Get "js/post-banner.js" | minify | fingerprint }}
+<script src="{{ $banner.RelPermalink }}" defer></script>{{ end }}
+{{ end }}

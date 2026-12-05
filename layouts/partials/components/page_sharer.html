@@ -1,0 +1,50 @@
+{{- /* Share button and share card. Overrides the theme's components/page_sharer.html, which showed a row of
+     unlabeled network icons. Targets come from data/page_sharer.yaml; any element with data-share-open
+     (e.g. the button in a post header) opens the same card. On touch devices the system share sheet is used. */ -}}
+{{ if ne .Params.share false }}
+<section class="share-row not-prose print:hidden">
+  <button type="button" class="share-btn" data-share-open>
+    {{ partial "functions/get_icon" (dict "name" "hero/arrow-up-on-square" "attributes" "aria-hidden=\"true\"") }}
+    <span>Share this post</span>
+  </button>
+</section>
+
+<dialog class="share-card not-prose" data-share-card data-url="{{ .Permalink }}" data-title="{{ .Title }}" aria-labelledby="share-card-title">
+  <div class="share-card__inner">
+    <div class="share-card__head">
+      <p class="share-card__title" id="share-card-title">Share this post</p>
+      <button type="button" class="share-card__close" data-share-close aria-label="Close">
+        {{ partial "functions/get_icon" (dict "name" "hero/x-mark" "attributes" "aria-hidden=\"true\"") }}
+      </button>
+    </div>
+    {{- /* The link preview people will see: the post's featured image (rendered from its drawing by
+         scripts/post_art.py --share), else the site-wide sharing image. */ -}}
+    {{ $preview := (.Resources.ByType "image").GetMatch "*featured*" }}
+    {{ if not $preview }}{{ $preview = resources.GetMatch "media/sharing.*" }}{{ end }}
+    <div class="share-preview">
+      {{ with $preview }}{{ $image := .Fill "800x420 Center webp" }}<img src="{{ $image.RelPermalink }}" width="400" height="210" alt="">{{ end }}
+      <div class="share-preview__text">
+        <p class="share-preview__title">{{ .Title }}</p>
+        <p class="share-preview__site">{{ (urls.Parse site.BaseURL).Host }}</p>
+      </div>
+    </div>
+    <div class="share-card__link">
+      <span>{{ .Permalink }}</span>
+      <button type="button" data-share-copy>Copy link</button>
+    </div>
+    <div class="share-card__grid">
+      {{ range where site.Data.page_sharer.links "enable" true }}
+      {{ $link := replace .url "{url}" ($.Permalink | urlquery) }}
+      {{ $link = replace $link "{title}" ($.Title | urlquery) }}
+      {{ if eq (urls.Parse $link).Scheme "mailto" }}{{ $link = replace $link "+" "%20" }}{{ end }}
+      <a class="share-option" href="{{ $link | safeURL }}"{{ if ne (urls.Parse $link).Scheme "mailto" }} target="_blank" rel="noopener"{{ end }}>
+        <span class="share-option__icon">{{ partial "functions/get_icon" (dict "name" .icon "attributes" "aria-hidden=\"true\"") }}</span>
+        <span>{{ .title }}</span>
+      </a>
+      {{ end }}
+    </div>
+  </div>
+</dialog>
+{{ $share := resources.Get "js/share.js" | minify | fingerprint }}
+<script src="{{ $share.RelPermalink }}" defer></script>
+{{ end }}

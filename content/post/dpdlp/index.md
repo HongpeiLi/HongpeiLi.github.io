@@ -3,6 +3,7 @@ Title: Scaling PDLP to Multiple GPUs
 Date: 2026-12-02
 summary: How D-PDLP distributes the PDLP solver across GPUs, and a cost model that predicts when more GPUs pay off.
 topic: GPU optimization
+card_art: processor-grid
 Categories:
 - Optimization
 - GPU
