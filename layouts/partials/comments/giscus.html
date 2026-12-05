@@ -1,0 +1,42 @@
+{{- /* giscus comments that follow the site's own light/dark toggle (the `dark` class on <html>), not only the
+     operating-system preference. Overrides the theme's partials/comments/giscus.html. */ -}}
+{{ if site.Params.features.comment.giscus }}
+{{ $config := site.Params.features.comment.giscus }}
+<div class="giscus-host" data-giscus-host></div>
+<script>
+(function () {
+  var host = document.currentScript.previousElementSibling;
+  var root = document.documentElement;
+  function theme() { return root.classList.contains('dark') ? 'transparent_dark' : 'light'; }
+  var script = document.createElement('script');
+  var attributes = {
+    'data-repo': {{ $config.repo }},
+    'data-repo-id': {{ $config.repo_id }},
+    'data-category': {{ $config.category }},
+    'data-category-id': {{ $config.category_id }},
+    'data-mapping': {{ $config.mapping | default "pathname" }},
+    'data-strict': '0',
+    'data-reactions-enabled': '1',
+    'data-emit-metadata': '0',
+    'data-input-position': 'top',
+    'data-theme': theme(),
+    'data-lang': {{ $config.language_code | default "en" }},
+    'data-loading': 'lazy',
+    'crossorigin': 'anonymous'
+  };
+  script.src = 'https://giscus.app/client.js';
+  script.async = true;
+  Object.keys(attributes).forEach(function (name) { script.setAttribute(name, attributes[name]); });
+  host.appendChild(script);
+
+  var current = theme();
+  new MutationObserver(function () {
+    var next = theme();
+    if (next === current) return;
+    current = next;
+    var frame = document.querySelector('iframe.giscus-frame');
+    if (frame) frame.contentWindow.postMessage({ giscus: { setConfig: { theme: next } } }, 'https://giscus.app');
+  }).observe(root, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
+{{ end }}
