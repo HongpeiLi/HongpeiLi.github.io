@@ -14,6 +14,6 @@ Primal-Dual Hybrid Conjugate Gradient Method (PDHCG) is a GPU-accelerated First 
 
 Please refer to [Paper (arXiv)](https://arxiv.org/abs/2405.16160) for more details.
 
-Our code can be found in [PDHCG.jl](https://github.com/Huangyc98/PDHCG.jl) and [PDHCG-Python](https://github.com/Lhongpei/PDHCG-Python).
+Our code can be found in [PDHCG.jl](https://github.com/Huangyc98/PDHCG.jl).
 
 <!--more-->

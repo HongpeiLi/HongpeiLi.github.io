@@ -12,7 +12,7 @@ Commentable: true
 
 PDLP-type solvers (cuPDLP.jl, cuPDLP-C, cuPDLPx) solve linear programs with only sparse matrix–vector multiplications (SpMV) and element-wise updates, which suits GPUs well. D-PDLP distributes the complete PDLP solver across multiple GPUs. This post covers the three ideas behind it, two-dimensional partitioning, load balancing, and a cost model for choosing the processor grid, mostly through interactive figures.
 
-Paper: [arXiv:2601.07628](https://arxiv.org/abs/2601.07628) · Code: [GitHub](https://github.com/Lhongpei/D-PDLP)
+Paper: [arXiv:2601.07628](https://arxiv.org/abs/2601.07628) · Code: [GitHub](https://github.com/HongpeiLi/D-PDLP)
 
 ## Why distribute PDHG
 
@@ -127,13 +127,13 @@ On eight GPUs, SpMV runs 5.2× faster than on one, but the whole iteration only 
 
 ## Using D-PDLP
 
-The code and documentation are on [GitHub](https://github.com/Lhongpei/D-PDLP). Quick start:
+The code and documentation are on [GitHub](https://github.com/HongpeiLi/D-PDLP). Quick start:
 
 ```bash
-git clone https://github.com/Lhongpei/D-PDLP.git
+git clone https://github.com/HongpeiLi/D-PDLP.git
 cd D-PDLP
 cmake -B build && cmake --build build --clean-first
 mpirun -n 8 ./build/cupdlpx-dist problem.mps.gz results/
 ```
 
-Building on this framework, [PDHCG](https://github.com/Lhongpei/PDHCG) and [CARDAL](https://github.com/Lhongpei/CARDAL) now run on multiple GPUs for QP and SDP, respectively; PDHCG also supports [conic QPs](https://arxiv.org/abs/2608.09159). Questions are welcome at `ishongpeili@gmail.com` or as GitHub issues.
+Building on this framework, [PDHCG](https://github.com/pdhcg/PDHCG) and [CARDAL](https://github.com/HongpeiLi/CARDAL) now run on multiple GPUs for QP and SDP, respectively; PDHCG also supports [conic QPs](https://arxiv.org/abs/2608.09159). Questions are welcome at `ishongpeili@gmail.com` or as GitHub issues.

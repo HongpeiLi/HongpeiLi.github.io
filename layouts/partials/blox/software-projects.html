@@ -1,6 +1,6 @@
 {{ $content := .wcBlock.content }}
 {{ $metadata := index (readFile "static/github-software.json" | unmarshal) "repositories" }}
-{{ partial "portfolio/hero.html" (dict "content" $content "link_url" "https://github.com/Lhongpei" "link_label" "GitHub profile" "meta" (printf "%d research solvers" (len $content.projects))) }}
+{{ partial "portfolio/hero.html" (dict "content" $content "link_url" "https://github.com/HongpeiLi" "link_label" "GitHub profile" "meta" (printf "%d research solvers" (len $content.projects))) }}
 <div class="catalog-shell catalog-body">
   <header class="catalog-list-heading"><h2>Research solvers</h2><span>Code & accompanying papers</span></header>
   <div class="software-grid">

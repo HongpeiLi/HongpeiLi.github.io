@@ -12,6 +12,6 @@ tags:
 
 PDHCG-Net aims to use Neural Networks, inspired by the updating rule of [PDHCG](https://arxiv.org/abs/2405.16160), to warm start QP solvers.
 
-See [PDHCG-Net](https://github.com/Lhongpei/PDHCG-Net) for more details.
+See [PDHCG-Net](https://github.com/HongpeiLi/PDHCG-Net) for more details.
 
 <!--more-->

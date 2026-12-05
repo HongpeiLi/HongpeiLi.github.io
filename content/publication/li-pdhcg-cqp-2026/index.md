@@ -22,5 +22,5 @@ tags:
 - Distributed, Parallel, and Cluster Computing
 - Mathematical Software
 url_pdf: https://arxiv.org/pdf/2608.09159
-url_code: https://github.com/Lhongpei/PDHCG
+url_code: https://github.com/pdhcg/PDHCG
 ---

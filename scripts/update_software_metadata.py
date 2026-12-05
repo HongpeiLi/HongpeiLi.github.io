@@ -26,7 +26,7 @@ REPO_VALUE_PATTERN = re.compile(
 def request_json(url: str, token: str, attempts: int = 3) -> dict:
     headers = {
         "Accept": "application/vnd.github+json",
-        "User-Agent": "Lhongpei.github.io metadata builder",
+        "User-Agent": "HongpeiLi.github.io metadata builder",
     }
     if token:
         headers["Authorization"] = f"Bearer {token}"

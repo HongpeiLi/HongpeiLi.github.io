@@ -33,5 +33,5 @@ abstract: The automatic configuration of Mixed-Integer Programming (MIP) optimiz
 tags:
 - Mathematics - Optimization and Control
 url_pdf: https://arxiv.org/pdf/2506.02752
-url_code: https://github.com/Lhongpei/BenLOC
+url_code: https://github.com/HongpeiLi/BenLOC
 ---

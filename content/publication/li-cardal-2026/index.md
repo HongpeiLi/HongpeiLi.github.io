@@ -39,5 +39,5 @@ tags:
 - Mathematics - Optimization and Control
 - Distributed, Parallel, and Cluster Computing
 url_pdf: https://arxiv.org/pdf/2607.17933
-url_code: https://github.com/Lhongpei/CARDAL
+url_code: https://github.com/HongpeiLi/CARDAL
 ---

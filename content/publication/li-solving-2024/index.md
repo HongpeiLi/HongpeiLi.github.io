@@ -35,5 +35,5 @@ tags:
 - Computer Science - Machine Learning
 - Mathematics - Optimization and Control
 url_pdf: https://arxiv.org/pdf/2409.00968
-url_code: https://github.com/Lhongpei/ipps-drl
+url_code: https://github.com/HongpeiLi/ipps-drl
 ---

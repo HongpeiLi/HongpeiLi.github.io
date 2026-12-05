@@ -12,7 +12,7 @@ Commentable: true
 
 This note describes a GPU solver I have been developing for convex nonlinear programs with linear equality and box constraints. It combines restarted adaptive PDHG (rAPDHG) with a GPU implementation of L-BFGS-B, which handles the primal subproblem. On Fisher market equilibrium problems with CES utilities and 800,000 or more variables, it is 6 to 23 times faster than Mosek.
 
-The code is available at [github.com/Lhongpei/PDNLP](https://github.com/Lhongpei/PDNLP/).
+The code is available at [github.com/HongpeiLi/PDNLP](https://github.com/HongpeiLi/PDNLP/).
 
 ## Problem and method
 

@@ -36,7 +36,7 @@ profiles:
   # - icon: brands/instagram
   #   url: https://www.instagram.com/
   - icon: brands/github
-    url: https://github.com/Lhongpei
+    url: https://github.com/HongpeiLi
   - icon: brands/linkedin
     url: https://www.linkedin.com/in/hongpei-li-7496722a2/
   - icon: academicons/google-scholar

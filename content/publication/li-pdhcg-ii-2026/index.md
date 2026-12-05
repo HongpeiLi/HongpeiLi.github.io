@@ -31,5 +31,5 @@ abstract: Quadratic programming (QP) is a fundamental optimization model with wi
 tags:
 - Mathematics - Optimization and Control
 url_pdf: https://arxiv.org/pdf/2602.23967
-url_code: https://github.com/Lhongpei/PDHCG
+url_code: https://github.com/pdhcg/PDHCG
 ---

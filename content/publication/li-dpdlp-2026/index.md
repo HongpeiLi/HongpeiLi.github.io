@@ -33,5 +33,5 @@ abstract: We present a distributed framework of the Primal-Dual Hybrid Gradient 
 tags:
 - Mathematics - Optimization and Control
 url_pdf: https://arxiv.org/pdf/2601.07628
-url_code: https://github.com/Lhongpei/D-PDLP
+url_code: https://github.com/HongpeiLi/D-PDLP
 ---

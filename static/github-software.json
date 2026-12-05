@@ -1,15 +1,15 @@
 {
   "generated_at": "2026-10-23T19:43:23.356247Z",
   "repositories": {
-    "Lhongpei/CARDAL": {
+    "HongpeiLi/CARDAL": {
       "stars": 11,
       "release": "v0.1.1"
     },
-    "Lhongpei/D-PDLP": {
+    "HongpeiLi/D-PDLP": {
       "stars": 20,
       "release": "v0.0.3"
     },
-    "Lhongpei/PDHCG": {
+    "pdhcg/PDHCG": {
       "stars": 19,
       "release": "v0.4.0"
     }

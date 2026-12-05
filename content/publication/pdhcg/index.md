@@ -19,7 +19,7 @@ publication_types:
 publication: '*INFORMS Journal on Computing*'
 doi: 10.1287/ijoc.2024.0983.cd
 url_pdf: https://arxiv.org/pdf/2405.16160
-url_code: https://github.com/Lhongpei/PDHCG
+url_code: https://github.com/pdhcg/PDHCG
 links:
 - name: INFORMS JoC
   url: https://github.com/INFORMSJoC/2024.0983

@@ -18,5 +18,5 @@ publication_types:
 - manuscript
 publication: '*International Conference on Learning Representations*'
 url_pdf: https://arxiv.org/pdf/2507.23390
-url_code: https://github.com/Lhongpei/FMIP
+url_code: https://github.com/HongpeiLi/FMIP
 ---

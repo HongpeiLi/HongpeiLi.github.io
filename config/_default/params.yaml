@@ -41,7 +41,7 @@ header:
 
 # Site footer
 footer:
-  text: "[Email](mailto:ishongpeili@gmail.com) · [GitHub](https://github.com/Lhongpei) · [Google Scholar](https://scholar.google.com/citations?user=ZXiUF98AAAAJ)"
+  text: "[Email](mailto:ishongpeili@gmail.com) · [GitHub](https://github.com/HongpeiLi) · [Google Scholar](https://scholar.google.com/citations?user=ZXiUF98AAAAJ)"
   copyright:
     notice: ''
     license:
@@ -64,7 +64,7 @@ features:
   comment:
     provider: giscus
     giscus:
-      repo: "Lhongpei/Lhongpei.github.io"
+      repo: "HongpeiLi/HongpeiLi.github.io"
       repo_id: "R_kgDONKAqgA"
       category: "Announcements"
       category_id: "DIC_kwDONKAqgM4CrkxJ"

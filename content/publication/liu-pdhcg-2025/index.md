@@ -31,5 +31,5 @@ abstract: Large-scale competitive market equilibrium problems arise in a wide ra
 tags:
 - Mathematics - Optimization and Control
 url_pdf: https://arxiv.org/pdf/2506.06258
-url_code: https://github.com/Lhongpei/PDNLP
+url_code: https://github.com/HongpeiLi/PDNLP
 ---
