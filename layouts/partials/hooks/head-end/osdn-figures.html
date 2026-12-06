@@ -1,0 +1,7 @@
+{{- /* Assets for the interactive figures in the OSDN post (layouts/shortcodes/osdn-figure.html). The figure frame, controls and tooltips come from the D-PDLP figure stylesheet. */ -}}
+{{- if and .IsPage (.HasShortcode "osdn-figure") -}}
+  {{- $css := slice (resources.Get "css/dpdlp-figures.css") (resources.Get "css/osdn-figures.css") | resources.Concat "css/osdn-figures.bundle.css" | minify | fingerprint -}}
+  {{- $js := resources.Get "js/osdn-figures.js" | minify | fingerprint -}}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}">
+  <script src="{{ $js.RelPermalink }}" defer></script>
+{{- end -}}

@@ -1086,11 +1086,12 @@ html.dark:has(.gallery-room) { background: #0a0d0c; }
 .post-content a:hover { color: var(--accent); border-bottom-color: var(--accent); }
 .post-content strong { color: var(--ink); font-weight: 600; }
 .post-content em { font-style: italic; }
-.post-content :is(ul, ol) { margin: 0 0 1.25rem; padding-left: 1.35rem; }
-.post-content ul { list-style: disc; }
-.post-content ol { list-style: decimal; }
-.post-content li { margin: .4rem 0; padding-left: .2rem; }
-.post-content li > :is(ul, ol) { margin: .4rem 0 0; }
+/* Prose lists only: interactive figures (.not-prose) keep their own list styles. */
+.post-content :is(ul, ol):not(.not-prose *) { margin: 0 0 1.25rem; padding-left: 1.35rem; }
+.post-content ul:not(.not-prose *) { list-style: disc; }
+.post-content ol:not(.not-prose *) { list-style: decimal; }
+.post-content li:not(.not-prose *) { margin: .4rem 0; padding-left: .2rem; }
+.post-content li > :is(ul, ol):not(.not-prose *) { margin: .4rem 0 0; }
 .post-content li::marker { color: var(--ink-3); }
 .post-content blockquote { margin: 1.5rem 0; padding-left: 1.1rem; border-left: 2px solid var(--rule); }
 .post-content hr { max-width: 200px; height: 1px; margin: 2.75rem auto; border: 0; background: var(--rule); }

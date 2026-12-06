@@ -1,0 +1,9 @@
+{{- /* Interactive figure for the OSDN post. CSS and JS are added by partials/hooks/head-end/osdn-figures.html; the figure frame reuses the D-PDLP figure styles. Usage: {{< osdn-figure name="steps" kicker="Figure 1" title="..." note="..." >}} */ -}}
+<figure class="dp-fig os-fig not-prose" data-osdn="{{ .Get "name" }}">
+  <figcaption class="dp-fig__head">{{ with .Get "kicker" }}<span class="dp-fig__kicker">{{ . }}</span>{{ end }}{{ .Get "title" }}</figcaption>
+  <div class="dp-fig__body"></div>
+  <noscript><p class="dp-fig__noscript">This figure is interactive and needs JavaScript.</p></noscript>
+  {{- with .Get "note" }}
+  <div class="dp-fig__note">{{ . | $.Page.RenderString }}</div>
+  {{- end }}
+</figure>
