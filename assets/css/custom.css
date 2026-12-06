@@ -990,7 +990,7 @@ html.dark:has(.gallery-room) { background: #0a0d0c; }
 
 /* Line drawings. */
 .post-art { display: block; width: 100%; height: 100%; }
-.post-art :is(line, path, polygon, rect, circle) { vector-effect: non-scaling-stroke; }
+.post-art :is(line, path, polyline, polygon, rect, circle) { vector-effect: non-scaling-stroke; }
 .post-art .pa-label, .post-art .pa-tick { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .06em; fill: currentColor; }
 .post-art .pa-label { font-size: 11px; font-weight: 500; fill-opacity: .62; }
 .post-art .pa-label-strong { fill-opacity: .95; }
@@ -1018,20 +1018,33 @@ html.dark:has(.gallery-room) { background: #0a0d0c; }
 .post-art .pa-dot-open { fill: var(--pa-paper); stroke: currentColor; stroke-opacity: .8; }
 .post-art .pa-dot { fill: var(--pa-accent); }
 .post-art .pa-bracket { fill: none; stroke: currentColor; stroke-opacity: .55; }
-@media (prefers-reduced-motion: no-preference) {
-  /* One PDHG iteration, as in Figure 2: local SpMV, AllReduce_R, update x, local SpMV, AllReduce_C, update y. */
-  .post-art--processor-grid .pa-stems { animation: pa-spmv 9s ease-in-out infinite; }
-  .post-art--processor-grid :is(.pa-link-r, .pa-node-r) { animation: pa-flow 1.4s linear infinite, pa-reduce-r 9s ease-in-out infinite; }
-  .post-art--processor-grid :is(.pa-link-c, .pa-node-c) { animation: pa-flow 1.4s linear infinite, pa-reduce-c 9s ease-in-out infinite; }
-  .post-art--processor-grid .pa-x { animation: pa-update-x 9s ease-in-out infinite; }
-  .post-art--processor-grid .pa-y { animation: pa-update-y 9s ease-in-out infinite; }
-}
-@keyframes pa-spmv { 0%, 14%, 44%, 58%, 100% { opacity: .45; } 4%, 10%, 48%, 54% { opacity: 1; } }
-@keyframes pa-reduce-r { 0%, 12%, 32%, 100% { opacity: .3; } 16%, 28% { opacity: 1; } }
-@keyframes pa-reduce-c { 0%, 56%, 76%, 100% { opacity: .3; } 60%, 72% { opacity: 1; } }
-@keyframes pa-update-x { 0%, 26%, 44%, 100% { fill-opacity: .16; } 30%, 40% { fill-opacity: .55; } }
-@keyframes pa-update-y { 0%, 70%, 88%, 100% { fill-opacity: .16; } 74%, 84% { fill-opacity: .55; } }
-@keyframes pa-flow { to { stroke-dashoffset: -14; } }
+.post-art .pa-keyaxis { fill: none; stroke: currentColor; stroke-opacity: .22; stroke-dasharray: 2 4; }
+.post-art .pa-fixed { stroke: currentColor; stroke-opacity: .7; stroke-dasharray: 4 3; }
+.post-art .pa-online { stroke: var(--pa-accent); stroke-width: 1.6; }
+.post-art .pa-star { fill: var(--pa-paper); stroke: currentColor; stroke-linejoin: round; }
+.post-art .pa-floor { fill: currentColor; fill-opacity: .025; stroke: currentColor; stroke-opacity: .35; }
+.post-art .pa-shadow { fill: none; stroke: currentColor; stroke-opacity: .25; stroke-dasharray: 2 3; }
+.post-art .pa-faint { stroke-opacity: .35; }
+.post-art .pa-slice { fill: var(--pa-accent); fill-opacity: .07; stroke: var(--pa-accent); stroke-opacity: .45; stroke-width: .8; }
+.post-art .pa-section { fill: none; stroke: var(--pa-accent); stroke-opacity: .8; stroke-width: 1.1; }
+.post-art .pa-ring { fill: none; stroke: currentColor; stroke-opacity: .2; stroke-width: .6; }
+.post-art .pa-ring-rim { stroke-opacity: .55; stroke-width: 1; }
+.post-art .pa-meridian { fill: none; stroke: currentColor; stroke-opacity: .09; stroke-width: .5; }
+.post-art .pa-drop { stroke: currentColor; stroke-opacity: .4; stroke-width: .7; }
+.post-art .pa-head { font-family: 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif; font-size: 19px; font-weight: 600; letter-spacing: -.01em; fill: currentColor; paint-order: stroke; stroke: var(--pa-paper); stroke-width: 5px; stroke-linejoin: round; }
+.post-art .pa-hud-text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; letter-spacing: .06em; font-variant-numeric: tabular-nums; fill: currentColor; fill-opacity: .66; paint-order: stroke; stroke: var(--pa-paper); stroke-width: 3.5px; stroke-linejoin: round; }
+.post-art .pa-hud-strong { fill-opacity: .95; font-weight: 600; }
+.post-art .pa-hud-accent { fill: var(--pa-accent); fill-opacity: 1; font-weight: 600; }
+.post-art .pa-hud-faint { fill-opacity: .45; }
+.post-art .pa-floor-label { font-size: 9.5px; fill-opacity: .5; }
+.post-art .pa-leader { fill: none; stroke: currentColor; stroke-opacity: .45; stroke-width: .7; }
+/* The D-PDLP and OSDN drawings carry their own camera animation, generated with the drawing (scripts/post_art.py);
+   --cam is the camera's zoom, which markers divide out to keep their size. */
+@property --cam { syntax: '<number>'; inherits: true; initial-value: 1; }
+.post-art .pa-hl { fill: none; stroke-width: 2; }
+.post-art .pa-hl-r { fill: var(--pa-x); fill-opacity: .14; stroke: var(--pa-x); }
+.post-art .pa-hl-c { fill: var(--pa-y); fill-opacity: .14; stroke: var(--pa-y); }
+.post-art .pa-hl-f { stroke: currentColor; stroke-opacity: .9; }
 .post-art .pa-label { paint-order: stroke; stroke: var(--pa-paper); stroke-width: 3px; stroke-linejoin: round; }
 
 /* Hanken Grotesk (SIL OFL), self-hosted Latin subset, used on the blog. */
