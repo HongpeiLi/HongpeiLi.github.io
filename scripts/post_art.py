@@ -9,7 +9,10 @@ With --share, it also renders each drawing to content/post/<post>/featured.png (
 light theme) for every post whose front matter sets `card_art`. The theme uses a page's
 featured image as its link-preview (og:image) picture. This step needs Google Chrome:
 
-    python3 scripts/post_art.py --share
+    python3 scripts/post_art.py --share            # every post
+    python3 scripts/post_art.py --share optpipe    # only content/post/optpipe
+
+Chrome's anti-aliasing changes between versions, so re-render only the posts whose drawing changed.
 
 The D-PDLP and OSDN drawings also carry a generated CSS animation (see `film`); the share
 image is rendered with reduced motion, so it shows the still picture.
@@ -578,8 +581,152 @@ def online_preconditioner():
                "Stems drop each step to the floor, where both paths are traced")
 
 
-def share_images():
-    """Render each post's drawing to <post>/featured.png for link previews."""
+def optpipe_toy():
+    """The toy schedules of Figure 1 of the OptPipe post, read from the figure's script (the TOY object in
+    assets/js/optpipe-figures.js, made by scripts/optpipe_toy.py), so the drawing always matches it."""
+    import json
+    js = (ROOT / "assets" / "js" / "optpipe-figures.js").read_text(encoding="utf-8")
+    return json.loads(re.search(r"const TOY = (\{.*?\});\n", js).group(1))
+
+
+def pipeline_schedule():
+    """OptPipe, after Figure 1 of the post: the same pipeline (4 GPUs, 8 micro-batches, room for 3
+    activations per GPU) under three schedules, each the best of its kind, on one time axis: offload
+    every activation, offload none, and choose what to offload (OptPipe). Each schedule has a lane per
+    GPU with its F, B and W operations, its offload and reload transfers in a strip below, and its idle
+    slots hatched. The film runs all three at once: OptPipe finishes first, at 28 slots."""
+    W, H = 640, 360
+    gpus, xfer, axis = 4, 2, 40
+    toy = optpipe_toy()["3"]
+    plans = [("all", "OFFLOAD EVERYTHING"), ("none", "NO OFFLOADING"), ("opt", "OPTPIPE")]
+
+    def parse(entry):
+        ops = []
+        for s_, row in enumerate(entry["rows"]):
+            seq, times = row.split("|")
+            for (c, j), t in zip(re.findall(r"([FBW])(\d+)", seq), map(int, times.split(","))):
+                ops.append((s_, c, int(j), t))
+        return ops, [tuple(x) for x in entry["tr"]]
+
+    x0, sw = 166, 9.6                              # start of the time axis, pixels per slot
+    tile_h, strip_h, lane_gap = 7.0, 2.4, 2.6
+    pitch = tile_h + strip_h + lane_gap + 1
+    row_y = [102, 174, 246]
+    X = lambda t: x0 + t * sw
+    cls = {"F": "pa-op-f", "B": "pa-op-b", "W": "pa-op-w"}
+    out = ['<defs><pattern id="pa-ps-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+           '<line class="pa-hatch" x1="0" y1="0" x2="0" y2="4"/></pattern></defs>']
+    summary = {}
+
+    for (key, name), y0 in zip(plans, row_y):
+        ops, tr = parse(toy[key])
+        span = max(t for *_, t in ops) + 1
+        busy = {(s_, t) for s_, _, _, t in ops}
+        idle = gpus * span - len(ops)
+        summary[key] = (span, round(100 * idle / (gpus * span)), len(tr))
+        for s_ in range(gpus):
+            y = y0 + s_ * pitch
+            out.append(f'<rect class="pa-glane" x="{f(X(0))}" y="{f(y)}" width="{f(axis * sw)}" height="{tile_h}"/>')
+            for t in range(span):
+                if (s_, t) not in busy:
+                    out.append(f'<rect class="pa-idle pa-s{t}" x="{f(X(t) + 0.6)}" y="{f(y)}" width="{f(sw - 1.2)}" height="{tile_h}" '
+                               f'fill="url(#pa-ps-hatch)"/>')
+        for s_, c, j, t in ops:
+            y = y0 + s_ * pitch
+            out.append(f'<rect class="{cls[c]} pa-s{t}" x="{f(X(t) + 0.6)}" y="{f(y)}" width="{f(sw - 1.2)}" height="{tile_h}" rx="1"/>')
+        for s_, j, o, r in tr:
+            y = y0 + s_ * pitch + tile_h + 0.8
+            for t0 in (o, r):
+                out.append(f'<rect class="pa-xfer pa-s{t0}" x="{f(X(t0) + 0.6)}" y="{f(y)}" width="{f(xfer * sw - 1.2)}" height="{strip_h}"/>')
+        # Name, idle share, and where the schedule ends.
+        mid = y0 + (gpus * pitch) / 2
+        accent = " pa-label-accent" if key == "opt" else ""
+        out.append(f'<text class="pa-label pa-label-strong{accent}" x="{x0 - 14}" y="{f(mid - 1)}" text-anchor="end">{name}</text>')
+        out.append(f'<text class="pa-label pa-rowsub" x="{x0 - 14}" y="{f(mid + 12)}" text-anchor="end">IDLE {summary[key][1]}%</text>')
+        top, bottom = y0 - 5, y0 + gpus * pitch - lane_gap + 3
+        out.append(f'<line class="pa-finish{accent and " pa-finish-accent"} pa-s{span - 1}" x1="{f(X(span))}" y1="{f(top)}" x2="{f(X(span))}" y2="{f(bottom)}"/>')
+        out.append(f'<text class="pa-label pa-label-strong{accent} pa-s{span - 1}" x="{f(X(span) + 6)}" y="{f(mid + 4)}">{span} SLOTS</text>')
+
+    # The best possible with unlimited memory, and a time axis.
+    ref_top, ref_bottom = row_y[0] - 14, row_y[-1] + gpus * pitch + 2
+    out.append(f'<line class="pa-keyaxis" x1="{f(X(27))}" y1="{f(ref_top)}" x2="{f(X(27))}" y2="{f(ref_bottom)}"/>')
+    out.append(f'<text class="pa-label pa-rowsub" x="{f(X(27) - 5)}" y="{f(ref_top + 3)}" text-anchor="end">UNLIMITED MEMORY · 27</text>')
+    ay = ref_bottom + 6
+    out.append(f'<line class="pa-axis" x1="{f(X(0))}" y1="{f(ay)}" x2="{f(X(axis))}" y2="{f(ay)}"/>')
+    for t in range(0, axis + 1, 10):
+        out.append(f'<line class="pa-axis" x1="{f(X(t))}" y1="{f(ay)}" x2="{f(X(t))}" y2="{f(ay + 3)}"/>'
+                   f'<text class="pa-tick" x="{f(X(t))}" y="{f(ay + 14)}" text-anchor="middle">{t}</text>')
+    out.append(f'<text class="pa-tick" x="{f(X(axis) + 16)}" y="{f(ay + 14)}">SLOTS</text>')
+
+    # The playhead, across all three schedules.
+    out.append(f'<line class="pa-playhead" x1="{f(X(0))}" y1="{f(ref_top)}" x2="{f(X(0))}" y2="{f(ref_bottom)}"/>')
+
+    # The film.
+    VH, T = H - 50, 16
+    sel = ".post-art--pipeline-schedule"
+    t_show = lambda t: 6 + 56 * t / axis           # % of the loop at which slot t is laid down
+    span_opt, idle_opt, n_opt = summary["opt"]
+    span_none, idle_none, _ = summary["none"]
+    span_all, idle_all, _ = summary["all"]
+
+    def box(t0, t1, rows):
+        return [(X(t0), row_y[r] - 6) for r in rows] + [(X(t1), row_y[r] + gpus * pitch) for r in rows]
+
+    # Close on the first bubbles of the two lower schedules, names in frame and room above for the headline.
+    close = camera_view(box(0, 16, [1, 2]) + [(x0 - 150, row_y[1]), (X(8), row_y[1] - 100)], W, VH, 12, 10, 2.0)
+    hud, windows = headlines([
+        (2, 20, "Same work, same memory", "4 GPUS · 8 MICRO-BATCHES · ROOM FOR 3 ACTIVATIONS PER GPU"),
+        (20, 40, "Hatched slots are idle GPUs", "NO OFFLOADING WAITS FOR MEMORY · OFFLOADING EVERYTHING WAITS FOR TRANSFERS"),
+        (40, 60, "OptPipe finishes first", f"IT OFFLOADS ONLY {n_opt} ACTIVATIONS, WHERE THEY UNBLOCK WORK"),
+        (62, 96, f"{span_opt} slots instead of {span_none} or {span_all}", f"IDLE TIME: {idle_opt}% INSTEAD OF {idle_none}% OR {idle_all}%"),
+    ])
+    css = [f"{sel} .pa-hud {{ opacity: 0; }}",
+           f"{sel} .pa-playhead {{ opacity: 0; }}",
+           "@media (prefers-reduced-motion: no-preference) {",
+           f"  {sel} .pa-camera {{ transform-origin: 0 0; animation: pa-ps-cam {T}s cubic-bezier(.45, 0, .35, 1) infinite; }}",
+           f"  {sel} .pa-playhead {{ animation: pa-ps-play {T}s linear infinite; }}",
+           f"  {sel} .pa-band {{ animation: pa-ps-band {T}s linear infinite; }}"]
+    css += [f"  {sel} .pa-s{t} {{ animation: pa-ps-s{t} {T}s linear infinite; }}" for t in range(axis)]
+    css += [f"  {sel} .{c} {{ animation: pa-ps-{c[3:]} {T}s linear infinite; }}" for c, _, _ in windows]
+    # Open on the finished race rather than on empty lanes; the film replays from there.
+    css.append(f"  {sel} :is(.pa-camera, .pa-camera *, .pa-hud, .pa-band, .pa-playhead) {{ animation-delay: {-0.7 * T:.1f}s; }}")
+    css.append("}")
+    css.append(f"@keyframes pa-ps-cam {{ 0% {{ {WHOLE_VIEW} }} 5%, 24% {{ {close} }} 34%, 100% {{ {WHOLE_VIEW} }} }}")
+    dx = axis * sw
+    css.append(f"@keyframes pa-ps-play {{ 0%, {t_show(0):.1f}% {{ opacity: 0; transform: translateX(0px); }} "
+               f"{t_show(0) + 0.5:.1f}% {{ opacity: 1; transform: translateX(0px); }} "
+               f"{t_show(span_all):.1f}% {{ opacity: 1; transform: translateX({span_all * sw:.1f}px); }} "
+               f"{t_show(span_all) + 2:.1f}%, 100% {{ opacity: 0; transform: translateX({span_all * sw:.1f}px); }} }}")
+    css.append("@keyframes pa-ps-band { 0%, 1% { opacity: 0; } 3%, 95% { opacity: 1; } 97.5%, 100% { opacity: 0; } }")
+    for t in range(axis):
+        a_ = t_show(t)
+        css.append(f"@keyframes pa-ps-s{t} {{ 0%, {a_:.2f}% {{ opacity: 0; }} {a_ + 0.8:.2f}%, 95% {{ opacity: 1; }} 98%, 100% {{ opacity: 0; }} }}")
+    for c, a_, b_ in windows:
+        css.append(window_keyframes("pa-ps-" + c[3:], a_, b_, 0.8))
+
+    # Caption and legend, fixed below the film.
+    base = H - 26
+    legend = [f'<text class="pa-label pa-label-strong" x="24" y="{base}">SAME PIPELINE · SAME MEMORY</text>']
+    lx = W - 336
+    for c in "FBW":
+        legend.append(f'<rect class="{cls[c]}" x="{lx}" y="{base - 8}" width="10" height="8" rx="1"/>'
+                      f'<text class="pa-label" x="{lx + 15}" y="{base}">{c}</text>')
+        lx += 40
+    legend.append(f'<rect class="pa-idle" x="{lx}" y="{base - 8}" width="10" height="8" fill="url(#pa-ps-hatch)"/>'
+                  f'<text class="pa-label" x="{lx + 15}" y="{base}">IDLE</text>')
+    lx += 62
+    legend.append(f'<rect class="pa-xfer" x="{lx}" y="{base - 5}" width="16" height="3"/>'
+                  f'<text class="pa-label" x="{lx + 21}" y="{base}">TRANSFER</text>')
+    body = ["<style>\n" + "\n".join(css) + "\n</style>"] + film(W, VH, out, hud, "pa-ps") + legend
+    return svg(W, H, "pipeline-schedule", "\n".join(body) + "\n",
+               f"The same pipeline of four GPUs and eight micro-batches, with room for three activations per GPU, under three "
+               f"schedules on one time axis. Offloading every activation takes {span_all} slots with {idle_all}% of GPU time idle; "
+               f"not offloading takes {span_none} slots with {idle_none}% idle; OptPipe offloads {n_opt} activations and takes "
+               f"{span_opt} slots with {idle_opt}% idle")
+
+
+def share_images(only=()):
+    """Render each post's drawing to <post>/featured.png for link previews; with names, only those posts."""
     chrome = shutil.which("google-chrome") or shutil.which("chromium") or CHROME
     if not Path(chrome).exists():
         sys.exit("Google Chrome is needed for --share")
@@ -588,7 +735,7 @@ def share_images():
     rules = "\n".join(line for line in css.splitlines() if line.startswith(".post-art"))
     for index in sorted((ROOT / "content" / "post").glob("*/index.md")):
         match = re.search(r"^card_art:\s*(\S+)", index.read_text(encoding="utf-8"), re.M)
-        if not match:
+        if not match or (only and index.parent.name not in only):
             continue
         drawing = (OUT / f"{match.group(1)}.svg").read_text(encoding="utf-8")
         page = (
@@ -613,11 +760,12 @@ def share_images():
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for name, make in [("processor-grid", processor_grid), ("solve-time", solve_time),
-                       ("online-preconditioner", online_preconditioner)]:
+                       ("online-preconditioner", online_preconditioner), ("pipeline-schedule", pipeline_schedule)]:
         (OUT / f"{name}.svg").write_text(make(), encoding="utf-8")
         print("wrote", OUT / f"{name}.svg")
-    if "--share" in sys.argv[1:]:
-        share_images()
+    args = sys.argv[1:]
+    if "--share" in args:
+        share_images([a for a in args[args.index("--share") + 1:] if not a.startswith("-")])
 
 
 if __name__ == "__main__":

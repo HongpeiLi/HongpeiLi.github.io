@@ -1045,6 +1045,17 @@ html.dark:has(.gallery-room) { background: #0a0d0c; }
 .post-art .pa-hl-r { fill: var(--pa-x); fill-opacity: .14; stroke: var(--pa-x); }
 .post-art .pa-hl-c { fill: var(--pa-y); fill-opacity: .14; stroke: var(--pa-y); }
 .post-art .pa-hl-f { stroke: currentColor; stroke-opacity: .9; }
+.post-art .pa-glane { fill: currentColor; fill-opacity: .045; }
+.post-art .pa-op-f { fill: var(--pa-paper); stroke: currentColor; stroke-opacity: .7; }
+.post-art .pa-op-b { fill: var(--pa-x); fill-opacity: .8; stroke: var(--pa-x); }
+.post-art .pa-op-w { fill: var(--pa-y); fill-opacity: .6; stroke: var(--pa-y); }
+.post-art .pa-idle { stroke: currentColor; stroke-opacity: .25; }
+.post-art .pa-hatch { stroke: currentColor; stroke-opacity: .45; stroke-width: 1.2; }
+.post-art .pa-xfer { fill: currentColor; fill-opacity: .6; }
+.post-art .pa-finish { stroke: currentColor; stroke-width: 1.4; }
+.post-art .pa-finish-accent { stroke: var(--pa-accent); stroke-width: 2; }
+.post-art .pa-rowsub { font-size: 9.5px; }
+.post-art .pa-playhead { stroke: var(--pa-accent); stroke-width: 1.6; }
 .post-art .pa-label { paint-order: stroke; stroke: var(--pa-paper); stroke-width: 3px; stroke-linejoin: round; }
 
 /* Hanken Grotesk (SIL OFL), self-hosted Latin subset, used on the blog. */

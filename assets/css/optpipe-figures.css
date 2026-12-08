@@ -1,0 +1,69 @@
+/* Interactive figures for the OptPipe blog post (assets/js/optpipe-figures.js). Builds on css/dpdlp-figures.css. */
+.op-caption { min-height: 3.4em; margin-top: .9rem; }
+
+/* Figure 1: schedules. */
+.op-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; margin: 0 0 .9rem; }
+.op-stat { padding: .45rem .6rem; border: 1px solid var(--dp-line); border-radius: 8px; }
+.op-stat dt { color: var(--dp-muted); font-size: .7rem; }
+.op-stat dd { margin: 0; color: var(--dp-ink); font-size: .95rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.op-stat.is-bad { border-color: color-mix(in srgb, var(--dp-c4) 55%, var(--dp-line)); }
+.op-stat.is-bad dd { color: var(--dp-c4); }
+.op-lane { fill: var(--dp-grid); }
+.op-gpu { fill: var(--dp-ink); font-size: 12px; font-weight: 600; }
+.op-small { font-size: 10.5px; }
+.op-base { stroke: var(--dp-axis); stroke-width: 1; }
+.op-ref { stroke: var(--dp-muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.op-end { stroke: var(--dp-ink); stroke-width: 1.5; }
+.op-endlabel { fill: var(--dp-ink); font-size: 12px; font-weight: 600; }
+.op-block { transition: transform .7s cubic-bezier(.65, 0, .35, 1); outline: none; cursor: default; }
+.op-block rect { stroke: var(--dp-surface); stroke-width: .5; }
+.op-block text { fill: var(--dp-surface); font-size: 10px; font-weight: 600; pointer-events: none; }
+.op-block:focus-visible rect { stroke: var(--dp-ink); stroke-width: 1.5; }
+.op-F rect { fill: var(--dp-c3); }
+.op-B rect { fill: var(--dp-c1); }
+.op-W rect { fill: var(--dp-c2); }
+.op-xfer { outline: none; }
+.op-off { fill: color-mix(in srgb, var(--dp-ink) 55%, var(--dp-surface)); }
+.op-re { fill: var(--dp-surface); stroke: color-mix(in srgb, var(--dp-ink) 55%, var(--dp-surface)); stroke-width: 1.2; }
+.op-xfer:focus-visible { stroke: var(--dp-ink); stroke-width: 1.5; }
+.op-mem { fill: color-mix(in srgb, var(--dp-muted) 32%, var(--dp-surface)); }
+.op-limit { stroke: var(--dp-c4); stroke-width: 1.2; stroke-dasharray: 3 2; }
+.op-over { fill: var(--dp-c4); }
+.op-oom { fill: var(--dp-c4); font-size: 11.5px; font-weight: 600; }
+.op-sw-F { background: var(--dp-c3); }
+.op-sw-B { background: var(--dp-c1); }
+.op-sw-W { background: var(--dp-c2); }
+.op-sw-off { background: color-mix(in srgb, var(--dp-ink) 55%, var(--dp-surface)); }
+.op-sw-re { background: var(--dp-surface); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--dp-ink) 55%, var(--dp-surface)); }
+.op-sw-mem { background: color-mix(in srgb, var(--dp-muted) 32%, var(--dp-surface)); }
+
+/* Figure 2: time per iteration. */
+.op-chart { margin-top: .4rem; }
+.op-grid { stroke: var(--dp-grid); stroke-width: 1; }
+.op-line-1 { stroke: var(--dp-c1); }
+.op-line-2 { stroke: var(--dp-c2); }
+.op-line-3 { stroke: var(--dp-c3); }
+.op-dot { stroke: var(--dp-surface); stroke-width: 2; outline: none; }
+.op-dot:focus-visible { stroke: var(--dp-ink); }
+.op-dot-1 { fill: var(--dp-c1); }
+.op-dot-2 { fill: var(--dp-c2); }
+.op-dot-3 { fill: var(--dp-c3); }
+.op-oomband { fill: color-mix(in srgb, var(--dp-c4) 6%, transparent); }
+.op-oomtext { fill: var(--dp-c4); font-size: 11px; }
+.op-endname { fill: var(--dp-ink); font-size: 12px; }
+
+/* Figure 3: the heuristic against the best schedules. */
+.op-bar { outline: none; }
+.op-bar:focus-visible { stroke: var(--dp-ink); stroke-width: 1.5; }
+.op-bar-1 { fill: var(--dp-c1); }
+.op-bar-2 { fill: var(--dp-c2); }
+.op-bar-3 { fill: var(--dp-c3); }
+.op-bar-h { fill: color-mix(in srgb, var(--dp-c1) 16%, var(--dp-surface)); stroke: var(--dp-c1); stroke-width: 1.5; }
+.op-sw-heur { background: color-mix(in srgb, var(--dp-c1) 16%, var(--dp-surface)); box-shadow: inset 0 0 0 1.5px var(--dp-c1); }
+.op-val { fill: var(--dp-ink); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 640px) {
+  .op-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .op-stage, .op-chart { margin-inline: -.85rem; padding-inline: .85rem; overflow-x: auto; }
+  .op-svg, .op-chart .dp-svg { min-width: 560px; }
+}

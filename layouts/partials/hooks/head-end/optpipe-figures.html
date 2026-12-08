@@ -1,0 +1,7 @@
+{{- /* Assets for the interactive figures in the OptPipe post (layouts/shortcodes/optpipe-figure.html). The figure frame, controls and tooltips come from the D-PDLP figure stylesheet. */ -}}
+{{- if and .IsPage (.HasShortcode "optpipe-figure") -}}
+  {{- $css := slice (resources.Get "css/dpdlp-figures.css") (resources.Get "css/optpipe-figures.css") | resources.Concat "css/optpipe-figures.bundle.css" | minify | fingerprint -}}
+  {{- $js := resources.Get "js/optpipe-figures.js" | minify | fingerprint -}}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}">
+  <script src="{{ $js.RelPermalink }}" defer></script>
+{{- end -}}
