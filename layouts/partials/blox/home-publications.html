@@ -1,9 +1,11 @@
 {{ $content := .wcBlock.content }}
-{{/* Papers marked `home_selected: true` in their front matter, newest first.
-     Falls back to the newest papers when none are marked. */}}
+{{/* Papers marked `home_selected: true` in their front matter. `home_order: 1` (2, 3, ...) sets a paper's place;
+     papers without it follow, newest first. Falls back to the newest papers when none are marked. */}}
 {{ $publications := (where site.RegularPages "Section" "publication").ByDate.Reverse }}
 {{ $selected := where $publications "Params.home_selected" true }}
 {{ if not $selected }}{{ $selected = first ($content.count | default 5) $publications }}{{ end }}
+{{ $ordered := sort (where $selected "Params.home_order" "!=" nil) "Params.home_order" }}
+{{ $selected = $ordered | append (where $selected "Params.home_order" nil) }}
 <div class="bio-shell">
   <header class="bio-publications-header">
     <div>

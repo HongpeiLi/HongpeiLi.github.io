@@ -1,5 +1,5 @@
 /* Homepage: a quiet academic layout with a shared reading grid. */
-.bio-home, .bio-publications, .papers-archive, .experience-page, .catalog-page {
+.bio-home, .bio-publications, .papers-archive, .experience-page, .catalog-page, .news-page {
   --bio-ink: #20352e;
   --bio-muted: #53635b;
   --bio-accent: #27654f;
@@ -9,7 +9,7 @@
   color: var(--bio-ink);
   background: var(--bio-paper);
 }
-.dark .bio-home, .dark .bio-publications, .dark .papers-archive, .dark .experience-page, .dark .catalog-page {
+.dark .bio-home, .dark .bio-publications, .dark .papers-archive, .dark .experience-page, .dark .catalog-page, .dark .news-page {
   --bio-ink: #e6ece6;
   --bio-muted: #aabbb0;
   --bio-accent: #a1cbb4;
@@ -142,6 +142,41 @@
 .bio-publications > .bio-shell { padding-block: 4rem; }
 .bio-publications-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; padding-bottom: 2rem; border-bottom: 1px solid var(--bio-line); }
 .bio-publications-header .bio-eyebrow { margin-bottom: .75rem; }
+/* News: the homepage block (layouts/partials/blox/home-news.html) and /news/ (news-archive.html).
+   A date, one sentence, and a thin rail with a dot per item, as on the Experience page. */
+.bio-news, .news-page { --news-date-col: 6.5rem; }
+.bio-news > .bio-shell { padding-bottom: 0; }
+.news-list { position: relative; margin: 0; padding: 0; list-style: none; }
+.news-list::before { content: ''; position: absolute; top: 2.125rem; bottom: 1.25rem; left: var(--news-date-col); width: 1px; background: var(--bio-line); }
+.news-list--home::before { bottom: -1.5rem; background: linear-gradient(var(--bio-line) 80%, transparent); }
+.news-item { position: relative; display: grid; grid-template-columns: var(--news-date-col) minmax(0, 1fr); align-items: baseline; padding-block: 1.25rem; }
+.news-item::before { content: ''; position: absolute; top: calc(2.125rem - 3.5px); left: calc(var(--news-date-col) - 3px); width: 7px; height: 7px; border-radius: 50%; background: var(--bio-accent); box-shadow: 0 0 0 5px var(--bio-paper); }
+.news-date { color: var(--bio-muted); font-size: .8125rem; line-height: 1.7; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.news-text { max-width: 54rem; margin: 0; padding-left: 2rem; color: var(--bio-ink); font-size: 1rem; line-height: 1.75; }
+.news-milestone .news-text { font-weight: 600; }
+.news-text a { color: var(--bio-accent); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--bio-accent) 35%, transparent); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.news-text a:hover { text-decoration-color: currentColor; }
+.news-text a:focus-visible, .news-all:focus-visible { outline: 2px solid var(--bio-accent); outline-offset: 3px; }
+.news-all { display: inline-flex; align-items: center; gap: 1rem; margin: .5rem 0 0 calc(var(--news-date-col) + 2rem); color: var(--bio-accent); font-size: .8125rem; }
+.bio-news a.news-all:hover { text-decoration: none; }
+.news-all:hover > span:first-child { text-decoration: underline; text-underline-offset: 4px; }
+.news-all-arrow { display: grid; place-items: center; width: 2rem; height: 2rem; border: 1px solid var(--bio-line); border-radius: 50%; transition: transform .22s ease, background .22s ease, color .22s ease, border-color .22s ease; }
+.news-all:is(:hover, :focus-visible) .news-all-arrow { transform: translateX(4px); border-color: var(--bio-accent); background: var(--bio-accent); color: var(--bio-paper); }
+/* /news/ */
+.news-hero .papers-hero-photo { background: #12302a; }
+.news-hero .papers-hero-photo img { object-position: 30% 58%; }
+.news-list--archive { border-top: 1px solid var(--bio-ink); }
+@media (max-width: 640px) {
+  .news-list::before { top: 1.7rem; left: 3px; }
+  .news-item { display: block; padding: 1rem 0 1rem 1.5rem; }
+  .news-item::before { top: calc(1.7rem - 3.5px); left: 0; }
+  .news-date { display: block; }
+  .news-text { padding: .15rem 0 0; font-size: .9375rem; }
+  .news-all { margin-left: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .news-all-arrow { transition: none; }
+}
 /* Shared paper rows on the homepage and Publications page. */
 .paper-entry { width: 100%; padding-block: 1.5rem; border-bottom: 1px solid var(--bio-line, #d9e0d8); color: var(--bio-ink, #20352e); }
 .paper-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: .45rem 1.5rem; }
@@ -193,6 +228,8 @@
 .papers-year-label h2 { margin: 0; color: var(--bio-ink); font-family: Georgia, 'Times New Roman', serif; font-size: 2rem; font-weight: 400; line-height: 1.2; letter-spacing: -.035em; }
 .papers-year-label p { margin: .55rem 0 0; color: var(--bio-muted); font-size: .75rem; }
 .papers-year-list { min-width: 0; border-top: 1px solid var(--bio-ink); }
+.papers-group { grid-template-columns: 176px minmax(0, 1fr); }
+.papers-group .papers-year-label h2 { font-size: 1.75rem; }
 .papers-archive .paper-entry { padding-block: 1.5rem; }
 .papers-archive .paper-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 1.5rem; }
 .papers-archive .paper-title { font-size: 1.0625rem; line-height: 1.55; font-weight: 600; }
@@ -204,6 +241,8 @@
 .papers-archive a:focus-visible { outline: 2px solid var(--bio-accent); outline-offset: 4px; }
 @media (max-width: 900px) {
   .papers-year { grid-template-columns: 76px minmax(0, 1fr); gap: 1.5rem; }
+  .papers-group { grid-template-columns: 128px minmax(0, 1fr); }
+  .papers-group .papers-year-label h2 { font-size: 1.375rem; }
   .papers-archive .paper-heading { display: flex; gap: .65rem; }
   .papers-archive .paper-title { flex-basis: 100%; }
   .papers-archive .paper-links { justify-content: flex-start; max-width: none; }
@@ -223,6 +262,8 @@
   .papers-year-arrow { margin-left: .1rem; }
   .papers-years { padding-top: 2rem; }
   .papers-year { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+  .papers-group { grid-template-columns: minmax(0, 1fr); }
+  .papers-group .papers-year-label h2 { font-size: 1.75rem; }
   .papers-year:not([hidden]) ~ .papers-year:not([hidden]) { margin-top: 2.5rem; }
   .papers-year-label { position: static; display: flex; align-items: baseline; gap: .75rem; padding: 0; }
   .papers-year-label h2 { font-size: 1.75rem; }

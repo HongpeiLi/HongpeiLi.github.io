@@ -1,0 +1,25 @@
+{{ $content := .wcBlock.content }}
+{{/* The newest `count` items of data/news.yaml; the full list is at /news/. */}}
+{{ $all := sort (site.Data.news.items | default slice) "date" "desc" }}
+{{ $items := first ($content.count | default 4) $all }}
+<div class="bio-shell">
+  <header class="bio-publications-header">
+    <div>
+      <p class="bio-eyebrow">{{ $content.eyebrow | default "Updates" }}</p>
+      <h2>{{ $content.title | default "News" }}</h2>
+    </div>
+    <a class="bio-all-papers" href="{{ "news/" | relURL }}">All news <span aria-hidden="true">↗</span></a>
+  </header>
+  <ol class="news-list news-list--home">
+    {{ range $item := $items }}
+      {{ partial "news/item.html" (dict "item" $item) }}
+    {{ end }}
+  </ol>
+  {{ if gt (len $all) (len $items) }}
+  {{ $oldest := index (last 1 $all) 0 }}
+  <a class="news-all" href="{{ "news/" | relURL }}">
+    <span>All {{ len $all }} updates since {{ (time.AsTime $oldest.date).Format "January 2006" }}</span>
+    <span class="news-all-arrow" aria-hidden="true">→</span>
+  </a>
+  {{ end }}
+</div>

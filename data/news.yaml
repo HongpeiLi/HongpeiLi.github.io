@@ -1,0 +1,52 @@
+# News since my bachelor's degree, shown on the homepage (newest few) and in full at /news/.
+#
+# Each item:
+#   date   YYYY-MM-DD; shown as month and year
+#   type   accepted | published | preprint | release | milestone (for the filters on /news/;
+#          a milestone is set in bold)
+#   text   one plain sentence in Markdown; link the paper title
+#
+# A paper gets an item when its preprint appears and another when it is accepted.
+items:
+  - date: 2026-12-17
+    type: accepted
+    text: 'My paper with Yicheng Huang, Huikang Liu, Dongdong Ge, and Yinyu Ye, [D-PDLP: Scaling First-Order Primal–Dual Optimization to Distributed Multi-GPU Systems](https://arxiv.org/abs/2601.07628), was accepted to ICLR 2027. I also wrote a [blog post](/post/dpdlp/) about it.'
+  - date: 2026-12-01
+    type: release
+    text: 'We released a preview version of [OPTLIB](https://optlib.org/), an AI-augmented generator of realistic instances for optimization software development and testing. It is joint work with my advisor, [Zikai Xiong](https://zikaixiong.github.io/).'
+  - date: 2026-10-18
+    type: accepted
+    text: 'My paper with Han Zhang, Ziyan He, Jiaqi Hu, and Hongsong Yuan, [A Learning and Searching Method for Integrated Process Planning and Scheduling](https://doi.org/10.1177/10591478261505544), was accepted for publication in *Production and Operations Management*.'
+  - date: 2026-09-01
+    type: milestone
+    text: 'I started my PhD in Industrial Engineering and Management Sciences at Northwestern University.'
+  - date: 2026-08-10
+    type: preprint
+    text: 'My new paper with Yicheng Huang, Huikang Liu, Dongdong Ge, and Yinyu Ye, [GPU-Accelerated Conic Quadratic Programming with Local Linear Convergence under Strict Complementarity](https://arxiv.org/abs/2608.09159), is now available on arXiv.'
+  - date: 2026-07-20
+    type: preprint
+    text: 'My new paper with Huikang Liu, Dongdong Ge, and Yinyu Ye, [A Curvature-Aware Rank-Adaptive Distributed Augmented-Lagrangian Solver for Large-Scale SDPs](https://arxiv.org/abs/2607.17933), is now available on arXiv.'
+  - date: 2026-05-13
+    type: preprint
+    text: 'My new paper with Chenyu Zhou, Yuerou Liu, Jianghao Lin, Dongdong Ge, and Yinyu Ye, [OSDN: Improving Delta Rule with Provable Online Preconditioning in Linear Attention](https://arxiv.org/abs/2605.13473), is now available on arXiv. I also wrote a [blog post](/post/osdn/) about it.'
+  - date: 2026-02-27
+    type: preprint
+    text: 'My new paper with Yicheng Huang, Huikang Liu, Dongdong Ge, and Yinyu Ye, [PDHCG-II: An Enhanced Version of PDHCG for Large-Scale Convex QP](https://arxiv.org/abs/2602.23967), is now available on arXiv.'
+  - date: 2026-01-26
+    type: accepted
+    text: 'My paper with Hui Yuan, Han Zhang, Jianghao Lin, Dongdong Ge, Mengdi Wang, and Yinyu Ye, [FMIP: Joint Continuous-Integer Flow for Mixed-Integer Linear Programming](https://arxiv.org/abs/2507.23390), was accepted to ICLR 2026.'
+  - date: 2026-01-12
+    type: preprint
+    text: 'My new paper with Yicheng Huang, Huikang Liu, Dongdong Ge, and Yinyu Ye, [D-PDLP: Scaling PDLP to Distributed Multi-GPU Systems](https://arxiv.org/abs/2601.07628), is now available on arXiv.'
+  - date: 2025-12-22
+    type: published
+    text: 'My paper with Yicheng Huang, Wanyu Zhang, Huikang Liu, Dongdong Ge, and Yinyu Ye, [A Restarted Primal-Dual Hybrid Conjugate Gradient Method for Large-Scale Quadratic Programming](https://doi.org/10.1287/ijoc.2024.0983), was published in *INFORMS Journal on Computing*.'
+  - date: 2025-10-06
+    type: preprint
+    text: 'My new paper with Han Zhang, Huikang Liu, Dongdong Ge, and Yinyu Ye, [OptPipe: Memory- and Scheduling-Optimized Pipeline Parallelism for LLM Training](https://arxiv.org/abs/2510.05186), is now available on arXiv. I also wrote a [blog post](/post/optpipe/) about it.'
+  - date: 2025-07-31
+    type: preprint
+    text: 'My new paper with Hui Yuan, Han Zhang, Jianghao Lin, Dongdong Ge, Mengdi Wang, and Yinyu Ye, [FMIP: Joint Continuous-Integer Flow for Mixed-Integer Linear Programming](https://arxiv.org/abs/2507.23390), is now available on arXiv.'
+  - date: 2025-06-30
+    type: milestone
+    text: 'I graduated from Shanghai University of Finance and Economics with a B.E. in Data Science and Big Data Technology.'

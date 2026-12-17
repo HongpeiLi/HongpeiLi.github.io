@@ -1,0 +1,65 @@
+{{ $content := .wcBlock.content }}
+{{/* Every item of data/news.yaml: type filters, then the items grouped by year. */}}
+{{ $types := partial "news/types.html" . }}
+{{ $items := sort (site.Data.news.items | default slice) "date" "desc" }}
+{{ $years := slice }}
+{{ range $items }}{{ $years = $years | append (time.AsTime .date).Year }}{{ end }}
+{{ $years = uniq $years }}
+{{ $photo := resources.Get "media/news-bg.jpg" }}
+{{ $photoLarge := $photo.Fit "1440x960 webp" }}
+{{ $photoSmall := $photo.Fit "720x480 webp" }}
+<div class="papers-hero news-hero" data-scroll-hero>
+  <div class="papers-hero-photo" data-hero-photo aria-hidden="true">
+    <img src="{{ $photoLarge.RelPermalink }}" srcset="{{ $photoSmall.RelPermalink }} 720w, {{ $photoLarge.RelPermalink }} 1440w" sizes="(max-width: 640px) 36vw, 42vw" width="{{ $photoLarge.Width }}" height="{{ $photoLarge.Height }}" alt="" decoding="async">
+  </div>
+  <header class="papers-shell papers-header">
+    <div>
+      <p class="bio-eyebrow">{{ $content.eyebrow | default "Updates" }}</p>
+      <h1>{{ $content.title }}</h1>
+      {{ with $content.description }}<p class="papers-description">{{ . }}</p>{{ end }}
+    </div>
+    <div class="papers-overview">
+      <a class="papers-scholar" href="{{ "publication/" | relURL }}">All research <span aria-hidden="true">↗</span></a>
+      <p>{{ len $items }} updates{{ with $years }} <span aria-hidden="true">/</span> {{ index . (sub (len .) 1) }}–{{ index . 0 }}{{ end }}</p>
+    </div>
+  </header>
+</div>
+{{ partial "portfolio/hero-motion.html" . }}
+
+<div class="papers-shell" data-filter-collection data-filter-param="type" data-filter-singular="update" data-filter-plural="updates">
+  {{ $counts := newScratch }}
+  {{ range $items }}{{ $counts.Add (index $types .type | default (humanize .type)) 1 }}{{ end }}
+  <div class="collection-filters" data-filter-controls hidden>
+    <div class="collection-filter-heading">
+      <p>Filter by type</p>
+      <p data-filter-status role="status" aria-live="polite" aria-atomic="true">{{ len $items }} updates</p>
+    </div>
+    <div class="collection-filter-options" role="group" aria-label="Filter updates by type">
+      <button type="button" class="collection-filter" data-filter-value="" aria-pressed="true" aria-controls="news-results">All <span>{{ len $items }}</span></button>
+      {{ range $group := slice "Accepted" "Preprints" "Releases" "Milestones" }}
+        {{ with $counts.Get $group }}
+        <button type="button" class="collection-filter" data-filter-value="{{ $group }}" aria-pressed="false" aria-controls="news-results">{{ $group }} <span>{{ . }}</span></button>
+        {{ end }}
+      {{ end }}
+    </div>
+  </div>
+
+  <div class="papers-years news-years" id="news-results">
+    {{ range $year := $years }}
+    <section class="papers-year" id="year-{{ $year }}" data-filter-group="{{ $year }}" aria-labelledby="heading-{{ $year }}">
+      <header class="papers-year-label">
+        <h2 id="heading-{{ $year }}">{{ $year }}</h2>
+        {{ $n := 0 }}{{ range $items }}{{ if eq (time.AsTime .date).Year $year }}{{ $n = add $n 1 }}{{ end }}{{ end }}
+        <p data-filter-group-count>{{ $n }} {{ if eq $n 1 }}update{{ else }}updates{{ end }}</p>
+      </header>
+      <ol class="news-list news-list--archive">
+        {{ range $items }}
+          {{ if eq (time.AsTime .date).Year $year }}{{ partial "news/item.html" (dict "item" . "archive" true) }}{{ end }}
+        {{ end }}
+      </ol>
+    </section>
+    {{ end }}
+  </div>
+</div>
+{{ $filters := resources.Get "js/collection-filters.js" | minify | fingerprint }}
+<script src="{{ $filters.RelPermalink }}" defer></script>

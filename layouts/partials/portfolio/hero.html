@@ -10,7 +10,7 @@
     <div>
       <p class="bio-eyebrow">{{ $content.eyebrow }}</p>
       <h1>{{ $content.title }}</h1>
-      <p class="catalog-description">{{ $content.description }}</p>
+      {{ with $content.description }}<p class="catalog-description">{{ . }}</p>{{ end }}
     </div>
     <div class="catalog-overview">
       {{ with .link_url }}<a href="{{ . | relURL }}"{{ if hasPrefix . "http" }} target="_blank" rel="noopener"{{ end }}>{{ $.link_label }} <span aria-hidden="true">↗</span></a>{{ end }}

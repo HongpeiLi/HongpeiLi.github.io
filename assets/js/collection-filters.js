@@ -14,6 +14,10 @@
     var active = null;
     var animations = [];
 
+    function noun(count) {
+      return count === 1 ? collection.dataset.filterSingular : collection.dataset.filterPlural;
+    }
+
     function apply(value, animate) {
       if (!buttons.some(function (button) { return button.dataset.filterValue === value; })) value = '';
       if (value === active) return value;
@@ -38,16 +42,15 @@
       groups.forEach(function (group) {
         var count = group.querySelectorAll('[data-filter-values]:not([hidden])').length;
         group.hidden = count === 0;
-        group.querySelector('[data-filter-group-count]').textContent = count + (count === 1 ? ' paper' : ' papers');
+        group.querySelector('[data-filter-group-count]').textContent = count + ' ' + noun(count);
         var link = collection.querySelector('[data-filter-year="' + group.id + '"]');
         if (link) {
           link.hidden = count === 0;
           link.querySelector('.papers-year-count').textContent = count;
-          link.setAttribute('aria-label', group.dataset.filterGroup + ': ' + count + (count === 1 ? ' paper' : ' papers'));
+          link.setAttribute('aria-label', group.dataset.filterGroup + ': ' + count + ' ' + noun(count));
         }
       });
-      var noun = visible === 1 ? collection.dataset.filterSingular : collection.dataset.filterPlural;
-      status.textContent = value ? visible + ' of ' + entries.length + ' ' + collection.dataset.filterPlural : visible + ' ' + noun;
+      status.textContent = value ? visible + ' of ' + entries.length + ' ' + noun(entries.length) : visible + ' ' + noun(visible);
       return value;
     }
 

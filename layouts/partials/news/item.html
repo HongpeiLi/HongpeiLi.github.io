@@ -1,0 +1,11 @@
+{{- /* One news item, shared by the homepage block and /news/.
+     Context: item (from data/news.yaml) and archive (true on /news/: the year sits in the group heading and the
+     item is filterable). The text goes through markdownify, not .Page.RenderString: on /news/ the latter picks
+     the theme's backlinks link hook, which prints nothing. */ -}}
+{{- $item := .item -}}
+{{- $date := time.AsTime $item.date -}}
+<li class="news-item{{ if eq $item.type "milestone" }} news-milestone{{ end }}"
+  {{- if .archive }} data-filter-values="{{ slice (index (partial "news/types.html" .) $item.type | default (humanize $item.type)) | jsonify }}"{{ end }}>
+  <time class="news-date" datetime="{{ $date.Format "2006-01-02" }}">{{ $date.Format (cond (eq .archive true) "January" "Jan 2006") }}</time>
+  <p class="news-text">{{ $item.text | markdownify }}</p>
+</li>

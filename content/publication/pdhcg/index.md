@@ -10,7 +10,7 @@ authors:
 - Huikang Liu
 - Dongdong Ge
 - Yinyu Ye
-date: '2025-01-01'
+date: '2025-12-22'
 publishDate: '2025-12-10T10:14:01.112220Z'
 # Shown under "Selected research" on the homepage.
 home_selected: true

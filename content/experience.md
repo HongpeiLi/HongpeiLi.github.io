@@ -8,7 +8,6 @@ sections:
     content:
       username: admin
       title: Experience
-      description: Research, teaching, and education in optimization and machine learning.
       cv_url: uploads/resume.pdf
       skills:
         - title: Programming

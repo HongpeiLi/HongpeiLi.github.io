@@ -9,7 +9,6 @@ sections:
     content:
       title: Software
       eyebrow: Research software
-      description: GPU-accelerated solvers for large-scale optimization.
       image: software-bg.jpg
       projects:
         - name: CARDAL

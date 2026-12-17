@@ -1,9 +1,10 @@
 {{ $item := .item }}
+{{/* `grouped`: the entry sits in a filterable list on the Research page. */}}
 {{ $grouped := .grouped | default false }}
 {{ $venue := $item.Params.publication_short | default $item.Params.publication | default "" }}
 {{ $published := and $venue (not (in (lower $venue) "arxiv")) }}
 {{/* A venue such as "ICLR 2026" already carries its year. */}}
-{{ $showYear := and (not $grouped) (not (findRE `\b(19|20)\d{2}\b` $venue 1)) }}
+{{ $showYear := not (findRE `\b(19|20)\d{2}\b` $venue 1) }}
 <article class="paper-entry{{ if $published }} is-published{{ end }}"{{ if $grouped }} data-filter-values="{{ partial "portfolio/filter-values.html" (dict "page" $item "kind" "topic") | jsonify }}"{{ end }}>
   <div class="paper-heading">
     <h3 class="paper-title">{{ $item.Title }}</h3>

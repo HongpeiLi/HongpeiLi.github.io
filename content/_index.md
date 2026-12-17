@@ -44,6 +44,17 @@ sections:
       spacing:
         padding: ['0', '0', '0', '0']
 
+  # The newest news items; all of them are at /news/. Edit them in data/news.yaml.
+  - block: home-news
+    id: news
+    content:
+      title: News
+      count: 4
+    design:
+      css_class: bio-publications bio-news
+      spacing:
+        padding: ['0', '0', '0', '0']
+
   - block: home-publications
     id: papers
     content:
