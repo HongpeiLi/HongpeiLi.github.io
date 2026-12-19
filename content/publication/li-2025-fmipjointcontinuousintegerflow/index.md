@@ -16,7 +16,7 @@ publishDate: '2025-12-05T10:49:17.652622Z'
 home_selected: true
 publication_types:
 - manuscript
-publication: '*The 2026 International Conference on Learning Representations*'
+publication: '*The International Conference on Learning Representations*'
 url_pdf: https://arxiv.org/pdf/2507.23390
 url_code: https://github.com/HongpeiLi/FMIP
 ---

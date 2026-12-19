@@ -1,17 +1,21 @@
 {
-  "generated_at": "2026-10-23T19:43:23.356247Z",
+  "generated_at": "2026-12-19T19:31:24.388470Z",
   "repositories": {
     "HongpeiLi/CARDAL": {
       "stars": 11,
       "release": "v0.1.1"
     },
     "HongpeiLi/D-PDLP": {
-      "stars": 20,
+      "stars": 21,
       "release": "v0.0.3"
+    },
+    "optlib-org/optlib": {
+      "stars": 0,
+      "release": "v0.1.0-beta"
     },
     "pdhcg/PDHCG": {
       "stars": 19,
-      "release": "v0.4.0"
+      "release": "v0.4.1"
     }
   }
 }

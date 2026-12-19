@@ -14,7 +14,9 @@ publishDate: '2026-01-01T00:00:00.000000Z'
 home_selected: true
 publication_types:
 - manuscript
-publication: '*The 2027 International Conference on Learning Representations*'
+publication: '*The International Conference on Learning Representations*'
+# ICLR 2027: shown as the year after the venue (date above is the acceptance date).
+venue_year: 2027
 doi: 10.48550/arXiv.2601.07628
 abstract: We present a distributed framework of the Primal-Dual Hybrid Gradient (PDHG)
   algorithm for solving massive-scale linear programming (LP) problems. Although PDHG-based

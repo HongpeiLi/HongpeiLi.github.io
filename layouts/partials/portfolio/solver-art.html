@@ -3,6 +3,8 @@
   CARDAL: arXiv:2607.17933, Eq. (1) and Sec. 3. The illustrative Gram matrix
   is computed from fixed toy factors; the added column gives a PSD rank-one update.
   PDHCG: primal-dual cycle and the simplified conic QP supplied by the site author.
+  OPTLIB: optlib.org. An AI agent simulates the application behind a problem and writes a
+  generator, which joins the library; a generator run at a chosen size emits a model file and a data file.
 */}}
 <svg class="solver-art" viewBox="0 0 320 190" fill="none" aria-hidden="true" focusable="false">
   {{ if eq . "rank-adaptive" }}
@@ -110,5 +112,46 @@
   <g class="solver-phase-label dp-phase-1"><text class="solver-caption" x="160" y="185" text-anchor="middle">02  AllReduce R ↕ · update x</text></g>
   <g class="solver-phase-label dp-phase-2"><text class="solver-caption" x="160" y="185" text-anchor="middle">03  Local A x̄ on every GPU</text></g>
   <g class="solver-phase-label dp-phase-3"><text class="solver-caption" x="160" y="185" text-anchor="middle">04  AllReduce C ↔ · update y</text></g>
+  {{ else if eq . "instance-generator" }}
+  <text class="solver-label" x="44" y="24" text-anchor="middle">Application</text>
+  <text class="solver-label" x="112" y="24" text-anchor="middle">AI agent</text>
+  <text class="solver-label" x="189" y="24" text-anchor="middle">Library</text>
+  <text class="solver-label" x="276" y="24" text-anchor="middle">Instances</text>
+  <path class="solver-guide" d="M18 84L56 48M30 56L62 106M72 74L32 112" stroke-dasharray="2 3" />
+  <path class="ol-route" pathLength="100" d="M18 84L30 56L56 48L72 74L62 106L32 112Z" />
+  <rect class="ol-depot" x="13" y="79" width="10" height="10" rx="2" />
+  {{ range slice (slice 30 56) (slice 56 48) (slice 72 74) (slice 62 106) (slice 32 112) }}
+  <circle class="ol-node" cx="{{ index . 0 }}" cy="{{ index . 1 }}" r="4" />
+  {{ end }}
+  <path class="solver-guide" d="M79 84H87M84 81L87 84L84 87M138 84H146M143 81L146 84L143 87M231 84H238M235 81L238 84L235 87" />
+  <g class="ol-agent">
+    <rect class="solver-box" x="90" y="62" width="44" height="44" rx="10" />
+    <path class="ol-spark" d="M110 72C110.8 79.5 113.5 82.2 121 83C113.5 83.8 110.8 86.5 110 94C109.2 86.5 106.5 83.8 99 83C106.5 82.2 109.2 79.5 110 72Z" />
+    <path class="ol-spark" d="M123 69C123.3 72 124.5 73.2 127 73.5C124.5 73.8 123.3 75 123 78C122.7 75 121.5 73.8 119 73.5C121.5 73.2 122.7 72 123 69Z" />
+  </g>
+  <rect class="solver-guide" x="150" y="38" width="78" height="95" rx="2" />
+  {{ $shelves := slice
+    (dict "floor" 84 "books" (slice (slice 154 8 36) (slice 164 9 32) (slice 175 8 38) (slice 185 9 34) (slice 196 8 37) (slice 206 9 33) (slice 217 8 38)))
+    (dict "floor" 132 "books" (slice (slice 154 9 34) (slice 165 8 38) (slice 175 9 33) (slice 186 8 37) (slice 196 9 35) (slice 207 8 39) (slice 217 8 32))) }}
+  {{ range $shelfIndex, $shelf := $shelves }}
+  <path class="ol-shelf" d="M150 {{ add $shelf.floor 1 }}H228" />
+  {{ range $bookIndex, $book := $shelf.books }}
+  {{ $x := index $book 0 }}{{ $w := index $book 1 }}{{ $top := sub $shelf.floor (index $book 2) }}
+  <g{{ if and (eq $shelfIndex 0) (eq $bookIndex 4) }} class="ol-new-book"{{ end }}>
+    <rect class="ol-book" x="{{ $x }}" y="{{ $top }}" width="{{ $w }}" height="{{ index $book 2 }}" rx="1.5" />
+    <path class="ol-band" d="M{{ add $x 2 }} {{ add $top 5 }}H{{ sub (add $x $w) 2 }}M{{ add $x 2 }} {{ sub $shelf.floor 6 }}H{{ sub (add $x $w) 2 }}" />
+  </g>
+  {{ end }}
+  {{ end }}
+  <rect class="ol-file" x="254" y="46" width="58" height="50" rx="6" />
+  <rect class="ol-file" x="248" y="53" width="58" height="50" rx="6" />
+  <g class="ol-file-new">
+    <rect class="ol-file" x="242" y="60" width="58" height="50" rx="6" />
+    <rect class="solver-box" x="242" y="60" width="58" height="50" rx="6" />
+    <text class="solver-label ol-file-text" x="248" y="81">model.mps</text>
+    <text class="solver-label ol-file-text" x="248" y="97">data.json</text>
+  </g>
+  <text class="solver-label" x="271" y="128" text-anchor="middle">size n</text>
+  <text class="solver-caption" x="160" y="180" text-anchor="middle">An AI agent writes each generator into the library</text>
   {{ end }}
 </svg>

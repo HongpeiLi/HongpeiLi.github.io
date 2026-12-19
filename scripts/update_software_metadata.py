@@ -35,7 +35,12 @@ def request_json(url: str, token: str, attempts: int = 3) -> dict:
         try:
             with urlopen(Request(url, headers=headers), timeout=20) as response:
                 return json.load(response)
-        except (HTTPError, URLError, TimeoutError):
+        except HTTPError as error:
+            # A 404 is an answer (e.g. no release yet), not a network hiccup.
+            if error.code == 404 or attempt == attempts - 1:
+                raise
+            time.sleep(2**attempt)
+        except (URLError, TimeoutError):
             if attempt == attempts - 1:
                 raise
             time.sleep(2**attempt)
@@ -61,15 +66,24 @@ def find_repositories() -> list[str]:
     return sorted(set(repositories))
 
 
+def latest_release(repository: str, token: str) -> str | None:
+    try:
+        return request_json(f"{API_ROOT}/{repository}/releases/latest", token)["tag_name"]
+    except HTTPError as error:
+        if error.code == 404:  # The repository has not published a release yet.
+            return None
+        raise
+
+
 def build_metadata(token: str) -> dict:
     repositories: dict[str, dict[str, object]] = {}
     for repository in find_repositories():
         details = request_json(f"{API_ROOT}/{repository}", token)
-        release = request_json(f"{API_ROOT}/{repository}/releases/latest", token)
-        repositories[repository] = {
-            "stars": details["stargazers_count"],
-            "release": release["tag_name"],
-        }
+        entry: dict[str, object] = {"stars": details["stargazers_count"]}
+        release = latest_release(repository, token)
+        if release:
+            entry["release"] = release
+        repositories[repository] = entry
 
     return {
         "generated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),

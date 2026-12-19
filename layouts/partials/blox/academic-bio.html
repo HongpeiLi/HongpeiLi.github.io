@@ -59,7 +59,6 @@
       {{ range $index, $area := .areas }}
       <li data-bio-reveal>
         <a class="bio-direction-link" href="{{ printf "%s?%s" ("publication/" | relURL) (querify "topic" $area.title) }}" aria-labelledby="bio-topic-{{ add $index 1 }}">
-          <span class="bio-direction-number" aria-hidden="true">{{ printf "%02d" (add $index 1) }}</span>
           <div>
             <h3 id="bio-topic-{{ add $index 1 }}">{{ $area.title }}</h3>
             <p>{{ $area.text }}</p>

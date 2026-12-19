@@ -3,8 +3,9 @@
 {{ $grouped := .grouped | default false }}
 {{ $venue := $item.Params.publication_short | default $item.Params.publication | default "" }}
 {{ $published := and $venue (not (in (lower $venue) "arxiv")) }}
-{{/* A venue such as "The 2026 International Conference on Learning Representations" already carries its year. */}}
-{{ $showYear := not (findRE `\b(19|20)\d{2}\b` $venue 1) }}
+{{/* The year after the venue is the year of `date`, unless `venue_year` names the conference's own year
+     (a paper accepted in December 2026 for ICLR 2027). Venue names carry no year of their own. */}}
+{{ $year := $item.Params.venue_year | default ($item.Date.Format "2006") }}
 <article class="paper-entry{{ if $published }} is-published{{ end }}"{{ if $grouped }} data-filter-values="{{ partial "portfolio/filter-values.html" (dict "page" $item "kind" "topic") | jsonify }}"{{ end }}>
   <div class="paper-heading">
     <h3 class="paper-title">{{ $item.Title }}</h3>
@@ -16,7 +17,7 @@
   </div>
   <div class="paper-details">
     <p class="paper-authors">{{ partial "portfolio/authors.html" $item }}</p>
-    <p class="paper-venue">{{ with $venue }}{{ if $published }}<span class="paper-venue-badge">{{ . | markdownify }}</span>{{ else }}{{ . | markdownify }}{{ end }}{{ if $showYear }} <span aria-hidden="true">·</span> {{ end }}{{ end }}{{ if $showYear }}<time datetime="{{ $item.Date.Format "2006-01-02" }}">{{ $item.Date.Format "2006" }}</time>{{ end }}</p>
+    <p class="paper-venue">{{ with $venue }}{{ if $published }}<span class="paper-venue-badge">{{ . | markdownify }}</span>{{ else }}{{ . | markdownify }}{{ end }} <span aria-hidden="true">·</span> {{ end }}<time datetime="{{ $item.Date.Format "2006-01-02" }}">{{ $year }}</time></p>
   </div>
   {{ partial "portfolio/author-notes.html" $item }}
 </article>
