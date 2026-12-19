@@ -1,5 +1,5 @@
 {{/* Shared facts about a gallery album, returned as a dict:
-     cover (image resource), tint (hex taken from the cover), previews (hover-preview URLs),
+     cover (image resource), tint (the album's `tint`, else a hex taken from the cover), previews (hover-preview URLs),
      count + noun, position (CSS object-position for the cover crop), works (art pages, if any). */}}
 {{ $page := . }}
 {{ $photo := eq $page.Params.category "photography" }}
@@ -17,9 +17,9 @@
   {{ end }}
 {{ end }}
 
-{{/* Tint: the most chromatic cover color that is not near-black. */}}
+{{/* Tint: the album's own `tint` (e.g. a school color) if set, else the most chromatic cover color that is not near-black. */}}
 {{ $tint := "#7f9c8c" }}
-{{ with $cover }}
+{{ with $page.Params.tint }}{{ $tint = . }}{{ else }}{{ with $cover }}
   {{ $score := -1.0 }}
   {{ range (.Resize "160x").Colors }}
     {{ $hex := .ColorHex }}
@@ -29,7 +29,7 @@
     {{ $chroma := sub (math.Max $r (math.Max $g $b)) (math.Min $r (math.Min $g $b)) }}
     {{ if and (gt .Luminance 0.04) (gt $chroma $score) }}{{ $score = $chroma }}{{ $tint = $hex }}{{ end }}
   {{ end }}
-{{ end }}
+{{ end }}{{ end }}
 
 {{/* Up to three extra images cycle through a card on hover. */}}
 {{ $previews := slice }}

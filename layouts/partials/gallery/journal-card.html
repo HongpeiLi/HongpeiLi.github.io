@@ -9,10 +9,9 @@
     {{ with $data.previews }}<span class="gx-card-dots" aria-hidden="true"><i class="is-on"></i>{{ range . }}<i></i>{{ end }}</span>{{ end }}
   </div>
   <div class="gx-card-caption">
-    <span class="gx-card-index">{{ printf "%02d" (add .index 1) }}</span>
     <div class="gx-card-text">
       <h3>{{ $page.Title }}</h3>
-      <p class="gx-card-meta"><span>{{ partial "gallery/dates.html" (dict "page" $page "compact" true) }}</span>{{ with $page.Params.location }}<span aria-hidden="true">·</span><span>{{ . }}</span>{{ end }}</p>
+      <p class="gx-card-meta"><span>{{ partial "gallery/dates.html" (dict "page" $page "compact" true) }}</span>{{ with $page.Params.location }}<span class="gx-card-place">{{ . }}</span>{{ end }}</p>
     </div>
     <p class="gx-card-specs"><span>{{ $data.count }} {{ $data.noun }}</span>{{ with $page.Params.camera }}<span>{{ . }}</span>{{ end }}</p>
   </div>

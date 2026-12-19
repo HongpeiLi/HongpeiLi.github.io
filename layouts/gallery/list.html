@@ -37,7 +37,6 @@
         <div class="gx-hero-captions">
           {{ range $i, $album := $photoAlbums }}
             <a class="gx-hero-caption{{ if eq $i 0 }} is-active{{ end }}" href="{{ $album.RelPermalink }}"{{ if ne $i 0 }} tabindex="-1" aria-hidden="true"{{ end }}>
-              <span class="gx-hero-index">{{ printf "%02d" (add $i 1) }}</span>
               <span class="gx-hero-name">{{ $album.Title }}</span>
               <span class="gx-hero-meta">{{ with $album.Params.location }}{{ . }} · {{ end }}{{ partial "gallery/dates.html" (dict "page" $album "compact" true) }}</span>
               <span class="gx-hero-open">View journal <span aria-hidden="true">→</span></span>
@@ -47,7 +46,7 @@
         {{ if gt (len $photoAlbums) 1 }}
         <div class="gx-hero-steps" role="group" aria-label="Choose a journal">
           {{ range $i, $album := $photoAlbums }}
-            <button class="gx-step{{ if eq $i 0 }} is-active{{ end }}" type="button" aria-label="Show {{ $album.Title }}"{{ if eq $i 0 }} aria-current="true"{{ end }}><span>{{ printf "%02d" (add $i 1) }}</span><i></i></button>
+            <button class="gx-step{{ if eq $i 0 }} is-active{{ end }}" type="button" aria-label="Show {{ $album.Title }}"{{ if eq $i 0 }} aria-current="true"{{ end }}><i></i></button>
           {{ end }}
         </div>
         {{ end }}

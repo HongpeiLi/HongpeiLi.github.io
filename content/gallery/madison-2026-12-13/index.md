@@ -5,6 +5,8 @@ category: photography
 date: '2026-12-13'
 location: 'Wisconsin, USA'
 camera: 'iPhone 16 Pro Max'
+# UW–Madison's "Badger red"; without this the tint comes from the cover (here the blue sky).
+tint: '#c5050c'
 cover: madison-01.jpg
 image:
   filename: madison-01.jpg
