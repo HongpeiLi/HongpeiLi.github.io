@@ -883,10 +883,6 @@ html.dark:has(.gallery-room) { background: #0a0d0c; }
 .gx-preview { z-index: 1; opacity: 0; }
 .gx-preview.is-on { opacity: 1; }
 .gx-card:hover .gx-card-media img, .gx-card:focus-visible .gx-card-media img { transform: scale(1.045); }
-.gx-card-dots { position: absolute; z-index: 3; left: 1rem; bottom: 1rem; display: flex; gap: 5px; opacity: 0; transition: opacity .3s ease; }
-.gx-card-dots i { width: 16px; height: 2px; background: rgb(255 255 255 / .38); transition: background .3s ease; }
-.gx-card-dots i.is-on { background: #fff; }
-.gx-card.is-previewing .gx-card-dots { opacity: 1; }
 .gx-card-caption { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: .25rem 1.1rem; padding-top: 1.15rem; }
 /* Every card shares one title size: the largest that still lets "UW–Madison", the longest title, sit beside
    its specs in the narrowest card (4 of 12 columns). cqi is the width of the card grid. */

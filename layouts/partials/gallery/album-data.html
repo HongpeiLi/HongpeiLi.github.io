@@ -31,18 +31,19 @@
   {{ end }}
 {{ end }}{{ end }}
 
-{{/* Up to three extra images cycle through a card on hover. */}}
+{{/* Every other image of the album, played in a random order on hover (assets/js/gallery-showcase.js). The sizes
+     match the album page's own thumbnails, so the previews add no files to the site and share the browser cache. */}}
 {{ $previews := slice }}
 {{ if $photo }}
   {{ range $page.Params.photos }}
-    {{ if and (lt (len $previews) 3) (ne .src $page.Params.cover) }}
-      {{ with $page.Resources.GetMatch .src }}{{ $previews = $previews | append (.Fit "1200x1200 webp q78").RelPermalink }}{{ end }}
+    {{ if ne .src $page.Params.cover }}
+      {{ with $page.Resources.GetMatch .src }}{{ $previews = $previews | append (.Fit "1600x1600 webp q80").RelPermalink }}{{ end }}
     {{ end }}
   {{ end }}
 {{ else }}
   {{ range $works }}
-    {{ if and (lt (len $previews) 3) (ne .RelPermalink (site.GetPage $page.Params.cover_page).RelPermalink) }}
-      {{ with .Resources.GetMatch "featured*" }}{{ $previews = $previews | append (.Fit "1000x1000 webp q78").RelPermalink }}{{ end }}
+    {{ if ne .RelPermalink (site.GetPage $page.Params.cover_page).RelPermalink }}
+      {{ with .Resources.GetMatch "featured*" }}{{ $previews = $previews | append (.Fit "1200x1200 webp q80").RelPermalink }}{{ end }}
     {{ end }}
   {{ end }}
 {{ end }}

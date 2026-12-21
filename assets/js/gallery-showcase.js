@@ -80,44 +80,74 @@
     schedule();
   }
 
-  /* Hover previews: a card quietly cycles through a few more frames from its album. */
+  /* Hover previews: while the pointer rests on a card, it plays the album's other frames in a random order. The
+     order is a shuffled deck: every frame comes up once before any repeats, and the deck carries over between
+     hovers, so a few short hovers show the whole album. Only the next frame is fetched ahead. */
   if (!reduced) {
     document.querySelectorAll('[data-gx-previews]').forEach(function (card) {
       var media = card.querySelector('.gx-card-media');
-      var dots = Array.from(card.querySelectorAll('.gx-card-dots i'));
       var urls;
       try { urls = JSON.parse(card.dataset.gxPreviews); } catch (e) { return; }
       if (!media || !urls || !urls.length) return;
-      var layers = null;
-      var step = 0;
+      var layers = {};
+      var deck = [];
+      var shown = null;
+      var next = null;
       var timer = 0;
+      var active = false;
 
-      var paint = function () {
-        layers.forEach(function (layer, i) { layer.classList.toggle('is-on', i === step - 1); });
-        dots.forEach(function (dot, i) { dot.classList.toggle('is-on', i === step); });
+      var layer = function (url) {
+        if (!layers[url]) {
+          var img = new Image();
+          img.className = 'gx-preview';
+          img.alt = '';
+          img.decoding = 'async';
+          img.src = url;
+          media.appendChild(img);
+          layers[url] = img;
+        }
+        return layers[url];
+      };
+      var draw = function () {
+        if (!deck.length) {
+          deck = urls.slice();
+          for (var i = deck.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var swap = deck[i]; deck[i] = deck[j]; deck[j] = swap;
+          }
+          /* A new deck never opens with the frame already on screen. */
+          if (deck.length > 1 && deck[deck.length - 1] === shown) {
+            deck[deck.length - 1] = deck[0]; deck[0] = shown;
+          }
+        }
+        var url = deck.pop();
+        layer(url);
+        return url;
+      };
+      var advance = function () {
+        if (!active) return;
+        var img = layers[next];
+        if (!img.complete) { timer = setTimeout(advance, 150); return; }
+        if (!img.naturalWidth) { next = draw(); timer = setTimeout(advance, 150); return; }
+        if (shown) layers[shown].classList.remove('is-on');
+        img.classList.add('is-on');
+        shown = next;
+        next = draw();
+        timer = setTimeout(advance, 1150);
       };
       var start = function () {
-        if (!layers) {
-          layers = urls.map(function (url) {
-            var img = new Image();
-            img.className = 'gx-preview';
-            img.alt = '';
-            img.decoding = 'async';
-            img.src = url;
-            media.appendChild(img);
-            return img;
-          });
-        }
-        clearInterval(timer);
+        if (active) return;
+        active = true;
         card.classList.add('is-previewing');
-        timer = setInterval(function () { step = (step + 1) % (layers.length + 1); paint(); }, 1150);
+        if (!next) next = draw();
+        timer = setTimeout(advance, 1150);
       };
       var stop = function () {
-        clearInterval(timer);
+        active = false;
+        clearTimeout(timer);
         card.classList.remove('is-previewing');
-        if (!layers) return;
-        step = 0;
-        paint();
+        if (shown) layers[shown].classList.remove('is-on');
+        shown = null;
       };
       card.addEventListener('pointerenter', function (event) { if (event.pointerType !== 'touch') start(); });
       card.addEventListener('pointerleave', stop);

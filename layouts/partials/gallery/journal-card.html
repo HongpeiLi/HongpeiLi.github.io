@@ -6,7 +6,6 @@
       {{ $img := .Fit "1800x1800 webp q80" }}
       <img class="gx-card-cover" src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="" loading="{{ cond (eq $.index 0) "eager" "lazy" }}" style="object-position: {{ $data.position }}">
     {{ end }}
-    {{ with $data.previews }}<span class="gx-card-dots" aria-hidden="true"><i class="is-on"></i>{{ range . }}<i></i>{{ end }}</span>{{ end }}
   </div>
   <div class="gx-card-caption">
     <div class="gx-card-text">
